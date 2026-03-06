@@ -1,46 +1,63 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
+# Dependencies
 node_modules
+vendor
 .pnp
 .pnp.js
 
-# testing
-coverage
+# Environment
+.env
+.env*.local
+.env.backup
+.env.production
+auth.json
 
-# database
+# Build & output
+build
+out/
+public/build
+public/hot
+public/storage
+.next/
+next-env.d.ts
+
+# Testing
+coverage
+.phpunit.result.cache
+.phpunit.cache
+
+# Database
 prisma/db.sqlite
 prisma/db.sqlite-journal
 db.sqlite
+storage/*.key
+storage/pail
 
-# next.js
-.next/
-out/
-next-env.d.ts
-
-# production
-build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
+# Logs & debug
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# local env files
-# do not commit any .env files to git, except for the .env.example file. https://create.t3.gg/en/usage/env-variables#using-environment-variables
-.env
-.env*.local
-
-# vercel
-.vercel
-
-# typescript
+# TypeScript
 *.tsbuildinfo
 
-# idea files
+# Laravel
+Homestead.json
+Homestead.yaml
+.phpactor.json
+
+# IDEs & editors
 .idea
+.vscode
+.fleet
+.nova
+.zed
+
+# Deployment
+.vercel
+
+# OS
+.DS_Store
+Thumbs.db
+*.pem
