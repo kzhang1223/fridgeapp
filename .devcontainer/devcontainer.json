@@ -1,0 +1,92 @@
+{
+    "name": "CPSC 304 Project Environment",
+    "dockerComposeFile": "docker-compose.yml",
+    "service": "devcontainer",
+    "workspaceFolder": "/home/node/app",
+    "workspaceMount": "source=${localWorkspaceFolder},target=/home/node/app,type=bind,consistency=cached",
+    "forwardPorts": [
+        3000,
+        8000
+    ],
+    "customizations": {
+        "vscode": {
+            "settings": {
+                "editor.minimap.enabled": false,
+                "extensions.autoCheckUpdates": false,
+                "files.autoSave": "afterDelay",
+                "files.exclude": {
+                    "**/.*": true
+                },
+                "editor.detectIndentation": false,
+                "testing.coverageToolbarEnabled": true,
+                "terminal.integrated.gpuAcceleration": "on",
+                "editor.defaultFormatter": "esbenp.prettier-vscode",
+                "editor.formatOnSave": true,
+                "prettier.tabWidth": 4,
+                "prettier.useTabs": false,
+                "[snippets]": {
+                    "editor.defaultFormatter": "vscode.json-language-features",
+                },
+                "[jsonc]": {
+                    "editor.defaultFormatter": "vscode.json-language-features",
+                },
+                "editor.codeActionsOnSave": {
+                    "source.organizeImports": "always",
+                    "source.fixAll": "always",
+                    "source.unusedImports": "always",
+                    "source.convertImportFormat": "always"
+                },
+                "cursor.composer.shouldAutoScrollToBottom": false,
+                "html-css-class-completion.includeGlobPattern": "**/*.css",
+                "html-css-class-completion.excludeGlobPattern": "**/node_modules/**",
+                "[xml]": {
+                    "editor.defaultFormatter": "redhat.vscode-xml",
+                },
+                "[typescriptreact]": {
+                    "editor.defaultFormatter": "esbenp.prettier-vscode",
+                },
+                "[typescript]": {
+                    "editor.defaultFormatter": "esbenp.prettier-vscode",
+                },
+                "[markdown]": {
+                    "editor.defaultFormatter": "yzhang.markdown-all-in-one",
+                },
+                "[sql]": {
+                    "editor.defaultFormatter": "mtxr.sqltools",
+                },
+                "[html]": {
+                    "editor.defaultFormatter": "vscode.html-language-features",
+                },
+                "debug.disassemblyView.showSourceCode": false,
+                "[css]": {
+                    "editor.defaultFormatter": "vscode.css-language-features",
+                },
+                "[json]": {
+                    "editor.defaultFormatter": "vscode.json-language-features",
+                },
+                "[dockerfile]": {
+                    "editor.defaultFormatter": "ms-azuretools.vscode-containers",
+                },
+                "plantuml.server": "https://www.plantuml.com/plantuml",
+                "plantuml.render": "PlantUMLServer",
+                "[plantuml]": {
+                    "editor.defaultFormatter": "jebbs.plantuml",
+                },
+            },
+            "extensions": [
+                "bmewburn.vscode-intelephense-client",
+                "xdebug.php-debug",
+                "dbaeumer.vscode-eslint",
+                "esbenp.prettier-vscode",
+                "bradlc.vscode-tailwindcss",
+                "ms-vscode.vscode-typescript-tslint-plugin",
+                "tomoki1207.pdf",
+                "jebbs.plantuml",
+                "yzhang.markdown-all-in-one",
+                "mtxr.sqltools",
+                "mtxr.sqltools-driver-pg"
+            ]
+        }
+    },
+    "remoteUser": "node"
+}
