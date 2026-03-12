@@ -25,3 +25,52 @@ Database: `PostgreSQL`
 Our database of choice is `PostgreSQL`.
 
 ## Development Instructions
+
+### Adding features
+
+Create a new branch from the `dev` branch with the following naming convensions:
+`<feature domain>/<your name>/<prefix>/<feature>`
+
+The prefixes we will use are:
+- feat (short for 'feature')
+- fix
+- refactor
+- docs
+- chore (for changes not related to actual code)
+
+This semantic branch naming will make the codebase organized and
+speed up development with less severe and less frequent merge conflicts.
+
+
+
+#### Example branch names:
+
+John is building API endpoints for Users in our database:
+`users/john/feat/users-api`
+
+Sally is fixing a bug with the Fridge API:
+`fridges/sally/fix/fridge-endpoint-returns-wrong-id`
+
+Katherine is fixing a spelling mistake in a comment in FoodTypeController.php:
+`foodtype/katherine/chore/fix-spelling-error`
+
+#### Creating a new feature example
+
+`git checkout dev`
+
+`git pull`
+
+`git pull origin main`
+
+
+`git checkout -b <branch name>`
+
+Here is a command you can copy and paste:
+```bash
+git checkout dev && \
+git pull && \
+git pull origin main && \
+
+git checkout -b <branch name>
+```
+Replace `<branch name>` with your semantic named branch.
