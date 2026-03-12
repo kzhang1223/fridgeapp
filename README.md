@@ -23,3 +23,5 @@ Our backend is built on the `Laravel` framework to expose a REST API used by the
 Database: `PostgreSQL`
 
 Our database of choice is `PostgreSQL`.
+
+## Development Instructions
