@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class UsersController extends Controller
 {
@@ -25,13 +26,61 @@ class UsersController extends Controller
      * @example GET /api/v1/users?usernames[]=JohnDoe&usernames[]=JaneDoe
      * @example GET /api/v1/users?ids[]=1&ids[]=2&ids[]=3
      */
-    // TODO
     public function index(Request $request): JsonResponse
     {
         $ids = $request->query('ids');
         $usernames = $request->query('usernames');
 
-        return new JsonResponse(["username" => $usernames, "ids" => $ids]); // stub
+        $data = [];
+
+        if ($ids) {
+            $stringIds = implode(',', $ids);
+            $sqlArray = "{{$stringIds}}";
+            $data = DB::select(
+                'SELECT UserID,
+                    Color,
+                    Username,
+                    FirstName,
+                    LastName,
+                    Address 
+                    FROM Users WHERE userid = ANY (?)',
+                [$sqlArray]
+            );
+
+            if (count($data) !== count($ids)) {
+                return new JsonResponse(["error" => "User not found"], 404);
+            }
+        } else if ($usernames) {
+            $stringUsernames = implode(',', $usernames);
+            $sqlArray = "{{$stringUsernames}}";
+            $data = DB::select(
+                'SELECT UserID,
+                    Color,
+                    Username,
+                    FirstName,
+                    LastName,
+                    Address 
+                    FROM Users WHERE username = ANY (?)',
+                [$sqlArray]
+            );
+
+            if (count($data) !== count($usernames)) {
+                return new JsonResponse(["error" => "User not found"], 404);
+            }
+        } else {
+            $data = DB::select(
+                'SELECT UserID,
+                    Color,
+                    Username,
+                    FirstName,
+                    LastName,
+                    Address 
+                    FROM Users
+                    LIMIT 50'
+            );
+        }
+
+        return new JsonResponse($data);
     }
 
     /** 
@@ -48,10 +97,24 @@ class UsersController extends Controller
      * 
      * @example GET /api/v1/users/1
      */
-    // TODO
     public function show(int $id): JsonResponse
     {
-        return new JsonResponse(["id" => $id]); // stub
+        $data = DB::select(
+            'SELECT UserID,
+                Color,
+                Username,
+                FirstName,
+                LastName,
+                Address 
+                FROM Users WHERE userid = ?',
+            [$id]
+        );
+
+        if (count($data) !== 1) {
+            return new JsonResponse(["error" => "User not found"], 404);
+        }
+
+        return new JsonResponse($data);
     }
 
     public function store(Request $request): array
@@ -67,5 +130,17 @@ class UsersController extends Controller
     public function destroy(Request $request): array
     {
         return ["id" => 1]; // stub
+    }
+
+    private function getUsersByUsernamesQuery(): string
+    {
+        return 'SELECT UserID,
+                    Color,
+                    Username,
+                    FirstName,
+                    LastName,
+                    Address 
+                FROM Users 
+                WHERE username IN (?)';
     }
 }
