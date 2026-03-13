@@ -1,0 +1,128 @@
+DROP TABLE IF EXISTS OwnsShelf CASCADE;
+DROP TABLE IF EXISTS PartOf CASCADE;
+DROP TABLE IF EXISTS Food2 CASCADE;
+DROP TABLE IF EXISTS SellFood CASCADE;
+DROP TABLE IF EXISTS FoodPromotion CASCADE;
+DROP TABLE IF EXISTS Shelf CASCADE;
+DROP TABLE IF EXISTS Freezer CASCADE;
+DROP TABLE IF EXISTS Fridge CASCADE;
+DROP TABLE IF EXISTS Container CASCADE;
+DROP TABLE IF EXISTS Food1 CASCADE;
+DROP TABLE IF EXISTS Recipes CASCADE;
+DROP TABLE IF EXISTS Users CASCADE;
+DROP TABLE IF EXISTS FoodType CASCADE;
+DROP TABLE IF EXISTS Stores CASCADE;
+CREATE TABLE Stores (
+    Name VARCHAR,
+    Address VARCHAR,
+    Hours VARCHAR,
+    Distance DOUBLE PRECISION,
+    Type VARCHAR,
+    PRIMARY KEY (Name, Address)
+);
+CREATE TABLE FoodType (
+    GlobalID INTEGER PRIMARY KEY,
+    Name VARCHAR,
+    Category VARCHAR,
+    IsPerishable BOOLEAN
+);
+CREATE TABLE SellFood (
+    Name VARCHAR,
+    Address VARCHAR,
+    GlobalID INTEGER,
+    price DOUBLE PRECISION,
+    PRIMARY KEY (Name, Address, GlobalID),
+    FOREIGN KEY (Name, Address) REFERENCES Stores(Name, Address) ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (GlobalID) REFERENCES FoodType(GlobalID) ON DELETE CASCADE ON UPDATE CASCADE
+);
+CREATE TABLE FoodPromotion (
+    ID INTEGER,
+    Label VARCHAR,
+    Discount VARCHAR,
+    StartDate DATE,
+    EndDate DATE,
+    Name VARCHAR NOT NULL,
+    Address VARCHAR NOT NULL,
+    GlobalID INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (Name, Address) REFERENCES Stores (Name, Address) ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (GlobalID) REFERENCES FoodType(GlobalID) ON DELETE CASCADE ON UPDATE CASCADE
+);
+CREATE TABLE Food1 (
+    ExpirationDate DATE,
+    Spoiled BOOLEAN,
+    PRIMARY KEY (ExpirationDate)
+);
+-- Created Parent for Freezer and Fridge because SHELF can't reference both
+CREATE TABLE Container (
+    ContainerID INTEGER PRIMARY KEY,
+    URL VARCHAR,
+    Name VARCHAR,
+    DateLastCleaned DATE,
+    Temperature INTEGER,
+    ContainerType VARCHAR NOT NULL CHECK (ContainerType IN ('Fridge', 'Freezer'))
+);
+CREATE TABLE Freezer (
+    ContainerID INTEGER PRIMARY KEY,
+    FOREIGN KEY (ContainerID) REFERENCES Container(ContainerID) ON DELETE CASCADE ON UPDATE CASCADE
+);
+CREATE TABLE Fridge (
+    ContainerID INTEGER PRIMARY KEY,
+    LastDateWaterFilterSwapped DATE,
+    FOREIGN KEY (ContainerID) REFERENCES Container(ContainerID) ON DELETE CASCADE ON UPDATE CASCADE
+);
+CREATE TABLE Shelf (
+    ShelfID INTEGER,
+    ContainerID INTEGER,
+    ShelfSize INTEGER,
+    DateLastCleaned DATE,
+    IsShared BOOLEAN,
+    PRIMARY KEY (ShelfID, ContainerID),
+    FOREIGN KEY (ContainerID) REFERENCES Container(ContainerID) ON DELETE CASCADE ON UPDATE CASCADE
+);
+CREATE TABLE Food2 (
+    FoodID INTEGER,
+    ExpirationDate DATE,
+    IsShared BOOLEAN,
+    Name VARCHAR,
+    Quantity INTEGER,
+    GlobalID INTEGER NOT NULL,
+    ShelfID INTEGER NOT NULL,
+    ContainerID INTEGER NOT NULL,
+    DatePutIn DATE NOT NULL,
+    PRIMARY KEY (FoodID),
+    FOREIGN KEY (GlobalID) REFERENCES FoodType(GlobalID) ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (ShelfID, ContainerID) REFERENCES Shelf(ShelfID, ContainerID) ON DELETE CASCADE ON UPDATE CASCADE
+);
+CREATE TABLE Recipes (
+    RecipeID INTEGER PRIMARY KEY,
+    MealType VARCHAR,
+    Name VARCHAR,
+    PrepTime INTEGER,
+    HowManyItFeeds INTEGER
+);
+CREATE TABLE PartOf (
+    RecipeID INTEGER,
+    GlobalID INTEGER,
+    QuantityNeeded DOUBLE PRECISION NOT NULL,
+    PRIMARY KEY (RecipeID, GlobalID),
+    FOREIGN KEY (RecipeID) REFERENCES Recipes(RecipeID) ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (GlobalID) REFERENCES FoodType(GlobalID) ON DELETE CASCADE ON UPDATE CASCADE
+);
+CREATE TABLE Users (
+    UserID INTEGER,
+    Color VARCHAR(7) CHECK (Color ~ '^#[a-f0-9A-F]{6}$'),
+    Username VARCHAR UNIQUE NOT NULL,
+    FirstName VARCHAR,
+    LastName VARCHAR,
+    Address VARCHAR,
+    PRIMARY KEY (UserID)
+);
+CREATE TABLE OwnsShelf (
+    ShelfID INTEGER,
+    ContainerID INTEGER,
+    UserID INTEGER,
+    PRIMARY KEY (ShelfID, ContainerID, UserID),
+    FOREIGN KEY (ShelfID, ContainerID) REFERENCES Shelf(ShelfID, ContainerID) ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (UserID) REFERENCES Users(UserID) ON DELETE CASCADE ON UPDATE CASCADE
+);

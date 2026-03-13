@@ -111,7 +111,8 @@ CREATE TABLE PartOf (
 );
 CREATE TABLE Users (
     UserID INTEGER,
-    Color VARCHAR,
+    Color VARCHAR(7) CHECK (Color ~ '^#[a-f0-9A-F]{6}$'),
+    Username VARCHAR UNIQUE NOT NULL,
     FirstName VARCHAR,
     LastName VARCHAR,
     Address VARCHAR,
@@ -486,38 +487,50 @@ VALUES (1, 2, 3.0),
     (4, 8, 1.0),
     (5, 5, 2.0),
     (5, 9, 1.0);
-INSERT INTO Users (UserID, Color, FirstName, LastName, Address)
+INSERT INTO Users (
+        UserID,
+        Username,
+        Color,
+        FirstName,
+        LastName,
+        Address
+    )
 VALUES (
         1,
-        'Blue',
+        'alice',
+        '#000000',
         'Alice',
         'Johnson',
         '123 Maple St, Vancouver'
     ),
     (
         2,
-        'Green',
+        'bob',
+        '#0000FF',
         'Bob',
         'Smith',
         '456 Oak Ave, Vancouver'
     ),
     (
         3,
-        'Red',
+        'carol',
+        '#FF0000',
         'Carol',
         'White',
         '789 Pine Rd, Burnaby'
     ),
     (
         4,
-        'Yellow',
+        'david',
+        '#FFFF00',
         'David',
         'Brown',
         '101 Cedar Ln, Vancouver'
     ),
     (
         5,
-        'Purple',
+        'emma',
+        '#800080',
         'Emma',
         'Davis',
         '202 Birch Blvd, Vancouver'

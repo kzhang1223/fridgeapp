@@ -84,7 +84,8 @@
                 "jebbs.plantuml",
                 "yzhang.markdown-all-in-one",
                 "mtxr.sqltools",
-                "mtxr.sqltools-driver-pg"
+                "mtxr.sqltools-driver-pg",
+                "recca0120.vscode-phpunit"
             ]
         }
     },
