@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\FoodController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\FoodTypeController;
@@ -14,6 +15,6 @@ Route::get('/test', function (Request $request) {
 
 Route::post('/food-types', [FoodTypeController::class, 'store']);
 Route::get('/food-types', [FoodTypeController::class, 'show']);
-Route::patch('/food-types', [FoodTypeController::class, 'update']);
-Route::delete('/food-types', [FoodTypeController::class, 'destroy']);
+
+Route::get('/food1', [FoodController::class, 'show']);
 
