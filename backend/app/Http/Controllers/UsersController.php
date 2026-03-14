@@ -117,7 +117,50 @@ class UsersController extends Controller
         return new JsonResponse($data);
     }
 
-    public function store(Request $request): array
+
+    /**
+     * Add a user to the database.
+     * 
+     * Expects a JSON formatted request body.(Content-Type: application/json).
+     * The expected request body fields are:
+     * `color`, `username`, `firstName`,
+     * `lastName`, and `address`.
+     * 
+     * `username` must be unique
+     * `color` must be a valid hex code.
+     * 
+     * If required fields are not provided,
+     * respond with a 400 Bad Request
+     * with body {"error": "Missing required fields"}
+     * 
+     * If `username` is not unique,
+     * Respond with a 409 Conflict
+     * with body {"error": "Username is not available"}
+     * 
+     * If `color` is not a valid hex code,
+     * Respond with a 400 Bad Request
+     * with body {"error": "Color must be a valid hex code"}
+     * 
+     * If user is successfully added,
+     * return 201 Created
+     * with body {"userid": <userid>} where <userid> is the user id.
+     * 
+     * @example
+     * Request Body:
+     * {
+     *    "color": "#FFFFFF",
+     *    "firstName":"Ted",
+     *    "lastName":"Jones",
+     *    "username":"tjones123",
+     *    "address":"123 Milky Way, Earth"
+     * }
+     * Response:
+     * {
+     *    "userid": 1
+     * }
+     * 
+     */
+    public function store(Request $request): JsonResponse
     {
         return ["id" => 1]; // stub
     }
