@@ -4,6 +4,7 @@ The goal for this project is to create an application to help people keep track 
 
 ## Project Details
 
+Fridge App!!
 
 ### Frontend
 
