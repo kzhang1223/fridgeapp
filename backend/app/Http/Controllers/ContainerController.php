@@ -85,4 +85,26 @@ class ContainerController extends Controller
         //
         return new JsonResponse($data);
     }
+
+    /** Deletes a container based off containerid
+     * 
+     * @example '{"containerid": 11,"name": "myFridge","temperature": 2,"containertype": "Fridge"}'
+     * @example DELETE http://localhost:8000/api/v1/container
+     * 
+     * return with 200 response
+     * else throw 404 User not found
+     */
+
+     public function destroy(Request $request): JsonResponse
+     {
+        $containerID = $request->input('containerid');
+        $deleted = DB::table('container')->where('containerid', '=', $containerID)->delete();
+
+        if ($deleted) {
+            return new JsonResponse("Container ID: " . $containerID . " is deleted");
+        } else {
+            return new JsonResponse(["error" => "Container not found"], 404);
+        }
+        
+     }
 }
