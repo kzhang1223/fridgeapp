@@ -8,6 +8,11 @@
         3000,
         8000
     ],
+    "postCreateCommand": {
+        "gitconfig": "git config --global pull.rebase true && git config --global credential.helper 'cache --timeout=10800'",
+        "backend": "cd backend && cp -n .env.example .env && composer install",
+        "frontend": "cd frontend && cp -n .env.example .env && npm install"
+    },
     "customizations": {
         "vscode": {
             "settings": {
