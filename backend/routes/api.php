@@ -37,6 +37,8 @@ Route::prefix('v1')->group(
     function () {
         Route::get('/container/{id}', [ContainerController::class, 'show']);
         Route::post('/container', [ContainerController::class, 'store']);
+        Route::delete('/container', [ContainerController::class, 'destroy']);
+        Route::patch('/container', [ContainerController::class, 'update']);
     }
 );
 

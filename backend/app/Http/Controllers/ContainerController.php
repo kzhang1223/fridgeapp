@@ -45,7 +45,7 @@ class ContainerController extends Controller
     /** Creates a new container based off input
      * 
      * @example `{datelastcleaned: '2026-02-04', 
-     * temperature: 4, containerType: 'Fridge'}`
+     * temperature: 4, containertype: 'Fridge'}`
      * @example POST /api/v1/container
      */
     public function store(Request $request): JsonResponse
@@ -105,6 +105,37 @@ class ContainerController extends Controller
         } else {
             return new JsonResponse(["error" => "Container not found"], 404);
         }
-        
      }
+
+     /** Updates container based off new JSON
+      * @example '{"containerid": 15,"name": "myFridge4","temperature": 2,"containertype": "Fridge"}
+      * @example PATCH http://localhost:8000/api/v1/container
+      * can only update name, datelastcleaned & temperature
+      */
+
+      public function update(Request $request): JsonResponse
+    {
+        $containerID = $request->input('containerid');
+
+        DB::table('container')
+            ->where('containerid', $containerID)
+            ->update([
+                'name' => $request->input('name'),
+                'datelastcleaned' => $request->input('datelastcleaned'),
+                'temperature' => $request->input('temperature'),
+        ]);
+
+        $data = DB::select(
+            'SELECT ContainerID,
+                URL,
+                Name,
+                DateLastCleaned,
+                Temperature,
+                ContainerType
+                FROM Container WHERE ContainerID = ?',
+            [$containerID]
+        );
+
+        return new JsonResponse($data);
+    }
 }
