@@ -43,7 +43,14 @@ Route::prefix('v1')->group(
 );
 
 //Route::get('/fridge', [FridgeController::class, 'show']);
-
+Route::prefix('v1')->group(
+    function () {
+        Route::get('/fridge/{id}', [FridgeController::class, 'show']);
+        Route::post('/fridge', [FridgeController::class, 'store']);
+        Route::delete('/fridge', [FridgeController::class, 'destroy']);
+        Route::patch('/fridge', [FridgeController::class, 'update']);
+    }
+);
 //Route::get('/freezer', [FreezerController::class, 'freeze']);
 
 //Shelf
