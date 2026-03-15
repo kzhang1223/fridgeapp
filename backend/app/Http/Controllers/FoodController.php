@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use Carbon\Traits\ToStringFormat;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -103,7 +102,7 @@ class FoodController extends Controller
         } catch (\Exception $e) {
             return ['error' => $e->getMessage()];
         }
-        return ['message' => 'Successfully updated food type'];
+        return ['message' => 'Successfully updated food'];
     }
 
     public function destroy(int $id): array

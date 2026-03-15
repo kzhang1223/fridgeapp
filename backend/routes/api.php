@@ -14,12 +14,15 @@ Route::get('/test', function (Request $request) {
     return ['message' => 'API is working!'];
 });
 
-Route::post('/food-types', [FoodTypeController::class, 'store']);
-Route::get('/food-types', [FoodTypeController::class, 'show']);
-Route::patch('/food-types', [FoodTypeController::class, 'update']);
-Route::delete('/food-types', [FoodTypeController::class, 'destroy']);
-
-
+// Food Type
+Route::prefix('v1')->group(
+    function () {
+        Route::post('/food-types', [FoodTypeController::class, 'store']);
+        Route::get('/food-types/{id}', [FoodTypeController::class, 'show']);
+        Route::patch('/food-types/{id}', [FoodTypeController::class, 'update']);
+        Route::delete('/food-types/{id}', [FoodTypeController::class, 'destroy']);
+    }
+);
 
 Route::prefix('v1')->group(
     function () {
