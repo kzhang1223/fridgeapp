@@ -162,7 +162,49 @@ class UsersController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
-        return ["id" => 1]; // stub
+
+        $UNIQUE_CONSTRAINT_VIOLATION = '23505';
+        $CHECK_CONSTRAINT_VIOLATION = '23514';
+
+        if (!$this->isRequiredFieldsProvided($request)) {
+            return new JsonResponse(["error" => "Missing required fields"], 400);
+        }
+
+        if (!$this->isValidHexCode($request->string("color"))) {
+            return new JsonResponse(["error" => "Color must be a valid hex code"], 400);
+        }
+
+        $color = $request->string("color");
+        $username = $request->string("username");
+        $firstName = $request->string("firstName");
+        $lastName = $request->string("lastName");
+        $address = $request->string("address");
+
+        try {
+            DB::insert(
+                'INSERT INTO Users(color,
+                            username,
+                            firstName,
+                            lastName,
+                            address) VALUES (
+                            ?,?,?,?,?
+                            )',
+                [$color, $username, $firstName, $lastName, $address]
+            );
+        } catch (\Exception $e) {
+            if ($e->getCode() === $UNIQUE_CONSTRAINT_VIOLATION) {
+                return new JsonResponse(["error" => "Username is not available"], 409);
+            }
+
+            if ($e->getCode() === $CHECK_CONSTRAINT_VIOLATION) {
+                return new JsonResponse(["error" => "Color must be a valid hex code"], 400);
+            }
+
+            throw $e;
+        }
+
+
+        return new JsonResponse(DB::select('SELECT userid FROM Users WHERE username = ?', [$username])[0], 201);
     }
 
     public function update(Request $request): array
@@ -185,5 +227,21 @@ class UsersController extends Controller
                     Address 
                 FROM Users 
                 WHERE username IN (?)';
+    }
+
+    private function isRequiredFieldsProvided(Request $request): bool
+    {
+        $color = (string) $request->string("color");
+        $username = (string) $request->string("username");
+        $firstName = (string) $request->string("firstName");
+        $lastName = (string) $request->string("lastName");
+        $address = (string) $request->string("address");
+
+        return $color && $username && $firstName && $lastName && $address;
+    }
+
+    private function isValidHexCode(string $color): bool
+    {
+        return preg_match('/^#[a-f0-9A-F]{6}$/', $color);
     }
 }
