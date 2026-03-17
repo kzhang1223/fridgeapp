@@ -184,4 +184,146 @@ class TestUsers extends TestCase
 
         $response->assertStatus(404);
     }
+
+
+    // ===============================
+    // POST /api/v1/users
+    // ===============================
+
+    // Test the case where the request body is valid and the user is added and response is status 201
+    public function test_post_users_returns_201_when_request_body_is_valid(): void
+    {
+
+        $response = $this->post('/api/v1/users', [
+            "color" => "#000000",
+            "username" => "johndoe123",
+            "firstName" => "John",
+            "lastName" => "Doe",
+            "address" => "123 Main St, Anytown, USA"
+        ]);
+
+        $userId = DB::select('SELECT userid FROM users WHERE username = ?', ['johndoe123'])[0]->userid;
+
+        $user = DB::select('SELECT * FROM users WHERE username = ?', ['johndoe123'])[0];
+
+        $this->assertSame(
+            [
+                "userid" => $userId,
+                "color" => "#000000",
+                "username" => "johndoe123",
+                "firstname" => "John",
+                "lastname" => "Doe",
+                "address" => "123 Main St, Anytown, USA"
+            ],
+            (array) $user
+        );
+
+        $response->assertExactJson([
+            "userid" => $userId
+        ]);
+        $response->assertStatus(201);
+    }
+
+    // Test the case where the request body has a missing fields and response is status 400
+    public function test_post_users_returns_400_when_request_body_has_missing_fields(): void
+    {
+        $keys = [
+            "color",
+            "username",
+            "firstName",
+            "lastName",
+            "address"
+        ];
+
+        // Test all relevant combinations of missing field keys
+        foreach ($keys as $key) {
+
+            $requestBody = [
+                $keys[0] => "#ffffff",
+                $keys[1] => "johndoe_no_{$key}",
+                $keys[2] => "John",
+                $keys[3] => "Doe",
+                $keys[4] => "123 Main St, Anytown, USA"
+            ];
+
+            unset($requestBody[$key]);
+
+            $response = $this->post('/api/v1/users', $requestBody);
+
+            $response->assertStatus(400);
+            $response->assertExactJson(["error" => "Missing required fields"]);
+        }
+
+        // Test all relevant combinations of null field values
+        foreach ($keys as $key) {
+
+            $requestBody = [
+                $keys[0] => "#ffffff",
+                $keys[1] => "johndoe_no_{$key}",
+                $keys[2] => "John",
+                $keys[3] => "Doe",
+                $keys[4] => "123 Main St, Anytown, USA"
+            ];
+
+            $requestBody[$key] = null;
+
+            $response = $this->post('/api/v1/users', $requestBody);
+
+            $response->assertStatus(400);
+            $response->assertExactJson(["error" => "Missing required fields"]);
+        }
+
+        // Test all relevant combinations of empty field values
+        foreach ($keys as $key) {
+
+            $requestBody = [
+                $keys[0] => "#ffffff",
+                $keys[1] => "johndoe_no_{$key}",
+                $keys[2] => "John",
+                $keys[3] => "Doe",
+                $keys[4] => "123 Main St, Anytown, USA"
+            ];
+
+            $requestBody[$key] = "";
+
+            $response = $this->post('/api/v1/users', $requestBody);
+
+            $response->assertStatus(400);
+            $response->assertExactJson(["error" => "Missing required fields"]);
+        }
+    }
+
+    // Test the case where username is not unique and response is status 409
+    function test_post_users_returns_409_when_username_is_not_unique(): void
+    {
+        DB::table('users')->insert(["username" => "johndoe123", "color" => "#000000", "firstname" => "John", "lastname" => "Doe", "address" => "123 Main St, Anytown, USA"]);
+
+        $response = $this->post('/api/v1/users', [
+            "color" => "#000000",
+            "username" => "johndoe123",
+            "firstName" => "John",
+            "lastName" => "Doe",
+            "address" => "123 Main St, Anytown, USA"
+        ]);
+
+        $response->assertStatus(409);
+        $response->assertExactJson(["error" => "Username is not available"]);
+    }
+
+
+    // Test the case where color is not a valid hex code and response is status 400
+
+    function test_post_users_returns_400_when_color_is_not_a_valid_hex_code(): void
+    {
+        $response = $this->post('/api/v1/users', [
+            "color" => "yellow",
+            "username" => "johndoe123",
+            "firstName" => "John",
+            "lastName" => "Doe",
+            "address" => "123 Main St, Anytown, USA"
+        ]);
+
+        $response->assertStatus(400);
+        $response->assertExactJson(["error" => "Color must be a valid hex code"]);
+    }
 }
