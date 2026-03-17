@@ -46,4 +46,12 @@ Route::prefix('v1')->group(
 
 //Route::get('/freezer', [FreezerController::class, 'freeze']);
 
-//Route::get('/shelf', [ShelfController::class, 'shelf']);
+//Shelf
+Route::prefix('v1')->group(
+    function () {
+        Route::get('/shelf/{id}', [ShelfController::class, 'show']);
+        Route::post('/shelf', [ShelfController::class, 'store']);
+        Route::delete('/shelf', [ShelfController::class, 'destroy']);
+        Route::patch('/shelf', [ShelfController::class, 'update']);
+    }
+);
