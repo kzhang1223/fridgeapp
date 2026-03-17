@@ -81,7 +81,7 @@ CREATE TABLE Shelf (
     FOREIGN KEY (ContainerID) REFERENCES Container(ContainerID) ON DELETE CASCADE ON UPDATE CASCADE
 );
 CREATE TABLE Food2 (
-    FoodID INTEGER,
+    FoodID INTEGER GENERATED ALWAYS AS IDENTITY,
     ExpirationDate DATE,
     IsShared BOOLEAN,
     Name VARCHAR,
@@ -378,7 +378,6 @@ VALUES (1, 1, 30, '2026-02-01', true),
     (2, 6, 35, '2026-01-20', false),
     (1, 7, 50, '2025-11-01', false);
 INSERT INTO Food2 (
-        FoodID,
         ExpirationDate,
         IsShared,
         Name,
@@ -389,7 +388,6 @@ INSERT INTO Food2 (
         DatePutIn
     )
 VALUES (
-        1,
         '2026-03-12',
         true,
         'Whole Milk',
@@ -400,7 +398,6 @@ VALUES (
         '2026-03-01'
     ),
     (
-        2,
         '2026-04-15',
         false,
         'Eggs',
@@ -411,7 +408,6 @@ VALUES (
         '2026-03-01'
     ),
     (
-        3,
         '2026-06-30',
         false,
         'Cheddar Cheese',
@@ -422,7 +418,6 @@ VALUES (
         '2026-02-15'
     ),
     (
-        4,
         '2025-12-01',
         false,
         'Chicken Breast',
@@ -433,7 +428,6 @@ VALUES (
         '2025-11-20'
     ),
     (
-        5,
         '2027-01-15',
         true,
         'Frozen Pizza',
@@ -444,7 +438,6 @@ VALUES (
         '2026-02-10'
     ),
     (
-        6,
         '2027-06-01',
         false,
         'Frozen Blueberries',
@@ -455,7 +448,6 @@ VALUES (
         '2026-01-05'
     ),
     (
-        7,
         '2026-08-20',
         false,
         'Orange Juice',
