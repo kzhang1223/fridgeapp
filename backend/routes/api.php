@@ -4,6 +4,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\FoodTypeController;
 use App\Http\Controllers\UsersController;
+use App\Http\Controllers\ContainerController;
+use App\Http\Controllers\FreezerController;
+use App\Http\Controllers\FridgeController;
+use App\Http\Controllers\ShelfController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -27,3 +31,19 @@ Route::prefix('v1')->group(
         Route::delete('/users', [UsersController::class, 'destroy']);
     }
 );
+
+//Container
+Route::prefix('v1')->group(
+    function () {
+        Route::get('/container/{id}', [ContainerController::class, 'show']);
+        Route::post('/container', [ContainerController::class, 'store']);
+        Route::delete('/container', [ContainerController::class, 'destroy']);
+        Route::patch('/container', [ContainerController::class, 'update']);
+    }
+);
+
+//Route::get('/fridge', [FridgeController::class, 'show']);
+
+//Route::get('/freezer', [FreezerController::class, 'freeze']);
+
+//Route::get('/shelf', [ShelfController::class, 'shelf']);
