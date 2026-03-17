@@ -5,6 +5,10 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\FoodTypeController;
 use App\Http\Controllers\FoodController;
 use App\Http\Controllers\UsersController;
+use App\Http\Controllers\ContainerController;
+use App\Http\Controllers\FreezerController;
+use App\Http\Controllers\FridgeController;
+use App\Http\Controllers\ShelfController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -41,5 +45,36 @@ Route::prefix('v1')->group(
         Route::post('/food', [FoodController::class, 'store']);
         Route::patch('/food/{id}', [FoodController::class, 'update']);
         Route::delete('/food/{id}', [FoodController::class, 'destroy']);
+    }
+);
+
+//Container
+Route::prefix('v1')->group(
+    function () {
+        Route::get('/container/{id}', [ContainerController::class, 'show']);
+        Route::post('/container', [ContainerController::class, 'store']);
+        Route::delete('/container', [ContainerController::class, 'destroy']);
+        Route::patch('/container', [ContainerController::class, 'update']);
+    }
+);
+
+//Route::get('/fridge', [FridgeController::class, 'show']);
+Route::prefix('v1')->group(
+    function () {
+        Route::get('/fridge/{id}', [FridgeController::class, 'show']);
+        Route::post('/fridge', [FridgeController::class, 'store']);
+        Route::delete('/fridge', [FridgeController::class, 'destroy']);
+        Route::patch('/fridge', [FridgeController::class, 'update']);
+    }
+);
+//Route::get('/freezer', [FreezerController::class, 'freeze']);
+
+//Shelf
+Route::prefix('v1')->group(
+    function () {
+        Route::get('/shelf/{id}', [ShelfController::class, 'show']);
+        Route::post('/shelf', [ShelfController::class, 'store']);
+        Route::delete('/shelf', [ShelfController::class, 'destroy']);
+        Route::patch('/shelf', [ShelfController::class, 'update']);
     }
 );

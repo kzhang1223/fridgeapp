@@ -110,7 +110,7 @@ CREATE TABLE PartOf (
     FOREIGN KEY (GlobalID) REFERENCES FoodType(GlobalID) ON DELETE CASCADE ON UPDATE CASCADE
 );
 CREATE TABLE Users (
-    UserID INTEGER,
+    UserID INTEGER GENERATED ALWAYS AS IDENTITY,
     Color VARCHAR(7) CHECK (Color ~ '^#[a-f0-9A-F]{6}$'),
     Username VARCHAR UNIQUE NOT NULL,
     FirstName VARCHAR,
@@ -480,7 +480,6 @@ VALUES (1, 2, 3.0),
     (5, 5, 2.0),
     (5, 9, 1.0);
 INSERT INTO Users (
-        UserID,
         Username,
         Color,
         FirstName,
@@ -488,7 +487,6 @@ INSERT INTO Users (
         Address
     )
 VALUES (
-        1,
         'alice',
         '#000000',
         'Alice',
@@ -496,7 +494,6 @@ VALUES (
         '123 Maple St, Vancouver'
     ),
     (
-        2,
         'bob',
         '#0000FF',
         'Bob',
@@ -504,7 +501,6 @@ VALUES (
         '456 Oak Ave, Vancouver'
     ),
     (
-        3,
         'carol',
         '#FF0000',
         'Carol',
@@ -512,7 +508,6 @@ VALUES (
         '789 Pine Rd, Burnaby'
     ),
     (
-        4,
         'david',
         '#FFFF00',
         'David',
@@ -520,7 +515,6 @@ VALUES (
         '101 Cedar Ln, Vancouver'
     ),
     (
-        5,
         'emma',
         '#800080',
         'Emma',
