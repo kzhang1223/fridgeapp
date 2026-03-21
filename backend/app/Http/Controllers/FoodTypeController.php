@@ -39,7 +39,6 @@ class FoodTypeController extends Controller
             );
         } catch (\Exception $e) {
             return new JsonResponse(['error' => $e->getMessage()]);
-            return new JsonResponse(['error' => $e->getMessage()]);
         }
         return new JsonResponse(['message' => 'Successfully created food type']);
     }
