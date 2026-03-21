@@ -129,13 +129,3 @@ Route::prefix('v1')->group(
     }
 );
 
-// Food Promotions
-Route::prefix('v1')->group(
-    function () {
-        Route::get('/food-promotions', [FoodPromotionsController::class, 'index']);
-        Route::get('/food-promotions/{id}', [FoodPromotionsController::class, 'show']);
-        Route::post('/food-promotions', [FoodPromotionsController::class, 'store']);
-        Route::patch('/food-promotions/{id}', [FoodPromotionsController::class, 'update']);
-        Route::delete('/food-promotions/{id}', [FoodPromotionsController::class, 'destroy']);
-    }
-);
