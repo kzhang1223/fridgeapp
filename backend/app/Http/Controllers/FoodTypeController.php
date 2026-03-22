@@ -27,6 +27,12 @@ class FoodTypeController extends Controller
         return new JsonResponse(['message' => 'Successfully created food type']);
     }
 
+    /** Get all the names from foodtype
+     * 
+     * If no names are found, return with 404 
+     * else return with 200 response with name data
+     * 
+     */
     function getAll(): JsonResponse
     {
         $data = DB::select(
@@ -41,6 +47,12 @@ class FoodTypeController extends Controller
         return new JsonResponse($data);
     }
 
+    /** Get globalid from foodtype
+     * 
+     * If no globalid is found, return with 404 
+     * else return with 200 response with globalid data
+     * 
+     */
     function getID(string $foodtype): JsonResponse 
     {
         $data = DB::select(
@@ -55,6 +67,7 @@ class FoodTypeController extends Controller
 
         return new JsonResponse($data);
     }
+
 
     /** Get foodtype from globalid
      * 
