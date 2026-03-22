@@ -94,8 +94,8 @@ Route::prefix('v1')->group(
 Route::prefix('v1')->group(
     function () {
         Route::post('/stores', [StoreController::class, 'store']);
-        Route::get('/stores/{name}/{address}', [StoreController::class, 'show']);
-        Route::patch('/stores/{name}/{address}', [StoreController::class, 'update']);
-        Route::delete('/stores/{name}/{address}', [StoreController::class, 'destroy']);
+        Route::get('/stores/{id}', [StoreController::class, 'show']);
+        Route::patch('/stores/{id}', [StoreController::class, 'update']);
+        Route::delete('/stores/{id}', [StoreController::class, 'destroy']);
     }
 );
