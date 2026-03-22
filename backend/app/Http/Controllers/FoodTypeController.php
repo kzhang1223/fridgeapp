@@ -24,6 +24,35 @@ class FoodTypeController extends Controller
         return ['message' => 'Successfully created food type'];
     }
 
+    function getAll(): JsonResponse
+    {
+        $data = DB::select(
+            'SELECT name
+                FROM foodType'
+        );
+
+        if (count($data) <= 0) {
+            return new JsonResponse(["error" => "No food found"], 404);
+        }
+
+        return new JsonResponse($data);
+    }
+
+    function getID(string $foodtype): JsonResponse 
+    {
+        $data = DB::select(
+            'SELECT globalid
+                FROM foodType WHERE name = ?',
+            [$foodtype]
+        );
+
+        if (count($data) !== 1) {
+            return new JsonResponse(["error" => "Food type not found"], 404);
+        }
+
+        return new JsonResponse($data);
+    }
+
     function show(int $id): JsonResponse
     {
         $data = DB::select(
