@@ -6,3 +6,13 @@ export type FoodType = {
   category: string;
   isperishable: boolean;
 };
+
+export type Container = {
+    containerid: number;
+    url: string;
+    name: string;
+    datelastcleaned: Date;
+    temperature: number;
+    containertype: string;
+  };
+  
