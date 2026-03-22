@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Ramsey\Uuid\Type\Integer;
 
 class ContainerController extends Controller
 
@@ -24,6 +25,9 @@ class ContainerController extends Controller
 
     public function show(int $id): JsonResponse
     {
+        //check to make sure id exists
+        $this->checkID($id);
+
         $data = DB::select(
             'SELECT ContainerID,
                 URL,
@@ -52,6 +56,10 @@ class ContainerController extends Controller
     {
         //get info
         $containerType = $request->input('containertype');
+        if (!$containerType) {
+            return new JsonResponse(["error" => "containerType isnt included"], 400);
+        }
+        $this->checkDataValidation($request);
 
         //creates entry if no id given
         $id = DB::table('container')->insertGetId(
@@ -83,7 +91,7 @@ class ContainerController extends Controller
             [$id]
         );
         //
-        return new JsonResponse($data);
+        return new JsonResponse($data, 201);
     }
 
     /** Deletes a container based off containerid
@@ -98,13 +106,10 @@ class ContainerController extends Controller
      public function destroy(Request $request): JsonResponse
      {
         $containerID = $request->input('containerid');
-        $deleted = DB::table('container')->where('containerid', '=', $containerID)->delete();
+        $this->checkID($containerID);
+        DB::table('container')->where('containerid', '=', $containerID)->delete();
 
-        if ($deleted) {
-            return new JsonResponse("Container ID: " . $containerID . " is deleted");
-        } else {
-            return new JsonResponse(["error" => "Container not found"], 404);
-        }
+        return new JsonResponse("Container ID: " . $containerID . " is deleted");
      }
 
      /** Updates container based off new JSON
@@ -116,6 +121,8 @@ class ContainerController extends Controller
       public function update(Request $request): JsonResponse
     {
         $containerID = $request->input('containerid');
+        $this->checkID($containerID);
+        $this->checkDataValidation($request);
 
         DB::table('container')
             ->where('containerid', $containerID)
@@ -137,5 +144,27 @@ class ContainerController extends Controller
         );
 
         return new JsonResponse($data);
+    }
+
+    private function checkDataValidation(Request $request): JsonResponse | bool {
+        $url = $request->input('url');
+        $name = $request->input('name');
+        $temperature = $request->input('temperature');
+
+        if (is_string($url) && is_string($name) && is_numeric($temperature)) {
+            return true;
+        } else {
+            return new JsonResponse(["error" => "Data Type is incorrect"], 404);
+        }
+    }
+
+    private function checkID($id): JsonResponse | bool {
+        if (!DB::table('container')
+                ->where('containerid', '=', $id)
+                ->exists()) {
+                    return new JsonResponse(["error" => "ContainerID doesn't exist"], 404);
+                } else {
+                    return true;
+                }
     }
 }

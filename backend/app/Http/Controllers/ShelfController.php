@@ -21,6 +21,13 @@ class ShelfController extends Controller
 
      public function show(int $id): JsonResponse
      {
+        //check to make sure id exists
+        if (!DB::table('shelf')
+                ->where('shelfid', '=', $id)
+                ->exists()) {
+                    return new JsonResponse(["error" => "ShelfID doesn't exists"], 404);
+                }
+
          $data = DB::select(
              'SELECT ShelfID,
                  ContainerID,
@@ -68,7 +75,7 @@ class ShelfController extends Controller
             [$id]
         );
         //
-        return new JsonResponse($data);
+        return new JsonResponse($data, 201);
     }
 
     /** Deletes a shelf based off shelfid
