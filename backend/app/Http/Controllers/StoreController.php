@@ -15,14 +15,14 @@ class StoreController extends Controller
      * 
      * @param int $id The storeid
      * @return JsonResponse A JSON object of store's data 
-     * @example GET /api/v1/stores/{name}/{address}
+     * @example GET /api/v1/stores/{id}
      */
-    public function show(string $name, string $address): JsonResponse
+    public function show(int $id): JsonResponse
     {
         $data = DB::select(
             'SELECT *
-                FROM Stores WHERE name = ? AND address = ?',
-            [$name, $address]
+                FROM Stores WHERE storeID = ?',
+            [$id]
         );
 
         if (count($data) !== 1) {
@@ -40,14 +40,13 @@ class StoreController extends Controller
         $name = $request->input('name');
         $address = $request->input('address');
         $hours = $request->input('hours');
-        $distance = $request->input('distance');
         $type = $request->input('type');
 
         try {
             DB::insert(
-                'INSERT INTO stores (name, address, hours, distance, type) 
-                VALUES (?, ?, ?, ?, ?)', 
-                [$name, $address, $hours, $distance, $type]
+                'INSERT INTO stores (name, address, hours, type) 
+                VALUES (?, ?, ?, ?)', 
+                [$name, $address, $hours, $type]
             );
         } catch (\Exception $e) {
             return new JsonResponse(['error' => $e->getMessage()]);
@@ -55,24 +54,28 @@ class StoreController extends Controller
         return new JsonResponse(['message' => 'Successfully created store']);
     }
 
-    /** Updates store based on given request, name and address
-      * only updates hours, distance, type
+    /** Updates store based on given request, storeID
+      * only updates  name, address, hours, type
       */
-    public function update(Request $request, string $name, string $address): JsonResponse
+    public function update(Request $request, int $id): JsonResponse
     {
+        $name = $request->input('name');
+        $address = $request->input('address');
         $hours = $request->input('hours');
-        $distance = $request->input('distance');
         $type = $request->input('type');
 
         try {
-            if ($hours !== null) {
-                DB::update('UPDATE stores SET hours = ? WHERE name = ? AND address = ?', [$hours, $name, $address]);
+            if ($name !== null) {
+                DB::update('UPDATE stores SET name = ? WHERE storeID = ?', [$name, $id]);
             }
-            if ($distance !== null) {
-                DB::update('UPDATE stores SET distance = ? WHERE name = ? AND address = ?', [$distance, $name, $address]);
+            if ($address !== null) {
+                DB::update('UPDATE stores SET address = ? WHERE storeID = ?', [$address, $id]);
+            }
+            if ($hours !== null) {
+                DB::update('UPDATE stores SET hours = ? WHERE storeID = ?', [$hours, $id]);
             }
             if ($type !== null) {
-                DB::update('UPDATE stores SET type = ? WHERE name = ? AND address = ?', [$type, $name, $address]);
+                DB::update('UPDATE stores SET type = ? WHERE storeID = ?', [$type, $id]);
             }
         } catch (\Exception $e) {
             return new JsonResponse(['error' => $e->getMessage()]);
@@ -81,12 +84,12 @@ class StoreController extends Controller
     }
 
     /** 
-     * Deletes stores given name and address
+     * Deletes stores given storeID
      */
-    public function destroy(string $name, string $address): JsonResponse
+    public function destroy(int $id): JsonResponse
     {
         try {
-            DB::delete('DELETE FROM stores WHERE name = ? AND address = ?', [$name, $address]);
+            DB::delete('DELETE FROM stores WHERE storeID = ?', [$id]);
         } catch (\Exception $e) {
             return new JsonResponse(['error' => $e->getMessage()]);
         }
