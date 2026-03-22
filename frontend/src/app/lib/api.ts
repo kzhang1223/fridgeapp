@@ -8,18 +8,18 @@ export type FoodType = {
 };
 
 export type Container = {
-    containerid: number;
-    url: string;
-    name: string;
-    datelastcleaned: Date;
-    temperature: number;
-    containertype: string;
-  };
-  
-  export type Recipe = {
-    recipeid: number;
-    mealtype: string;
-    name: string;
-    preptime: number;
-    howmanyitfeeds: number;
-  };
+  containerid: number;
+  url: string;
+  name: string;
+  datelastcleaned: Date;
+  temperature: number;
+  containertype: string;
+};
+
+export type Recipe = {
+  recipeid: number;
+  mealtype: string;
+  name: string;
+  preptime: number;
+  howmanyitfeeds: number;
+};
