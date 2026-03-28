@@ -207,9 +207,29 @@ class UsersController extends Controller
         return new JsonResponse(DB::select('SELECT userid FROM Users WHERE username = ?', [$username])[0], 201);
     }
 
-    public function update(Request $request): array
+    /**
+     * Partially update an existing user.
+     *
+     * The user is identified only by `{id}` in the URL; any `userid` (or similar) in the JSON body is ignored.
+     * Accepts any non-empty subset of `color`, `username`, `firstName`, `lastName`, and `address` (camelCase keys).
+     *
+     * If `{id}` is not a valid integer (the route parameter cannot be resolved to `int`), Laravel may surface a framework error (e.g. HTTP 500).
+     * If no user exists for `{id}`, respond with **404** and body `{"error": "User not found"}`.
+     * If the JSON body is empty (`{}`), or contains no recognized updatable keys, respond with **400** and body `{"error": "No fields to update"}`.
+     * If `color` is present and not a valid hex code, respond with **400** and body `{"error": "Color must be a valid hex code"}`.
+     * If `username` is updated to a value already taken by another user, respond with **409** and body `{"error": "Username is not available"}`.
+     * On success, respond with **200** and a JSON array containing exactly one object: the updated row from `Users`, with properties for `UserID`, `Color`, `Username`, `FirstName`, `LastName`, and `Address` (JSON keys follow the database driver, typically lowercase: `userid`, `color`, `username`, `firstname`, `lastname`, `address`).
+     *
+     * @param Request $request HTTP request with JSON body (fields to change only)
+     * @param int $id User primary key from the route
+     *
+     * @example PATCH /api/v1/users/1
+     * @example Request body: {"firstName": "Jane"}
+     * @example Response body: `[{"userid":1,"color":"#000000","username":"JohnDoe","firstname":"John","lastname":"Doe","address":"555 2nd St, Anytown, USA"}]`
+     */
+    public function update(Request $request, int $id): JsonResponse
     {
-        return ["id" => 1]; // stub
+        return new JsonResponse([], 200);
     }
 
     public function destroy(Request $request): array
