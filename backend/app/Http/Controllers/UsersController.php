@@ -232,9 +232,26 @@ class UsersController extends Controller
         return new JsonResponse([], 200);
     }
 
-    public function destroy(Request $request): array
+    /**
+     * Delete a user from the database.
+     *
+     * The user is identified only by `{id}` in the URL path (`DELETE /api/v1/users/{id}`). The request body is not used to choose the row.
+     *
+     * If `{id}` is not a valid integer (the route parameter cannot be resolved to `int`), Laravel may throw a framework error (e.g. HTTP 500).
+     *
+     * If no row in `Users` matches `{id}`, respond with **404** Not Found and body `{"error": "User not found"}`.
+     *
+     * If a row is deleted, respond with **204** No Content and an empty response body.
+     *
+     * Any other database rows that reference this user may be removed or updated automatically according to foreign-key rules configured on those relationships (for example `ON DELETE CASCADE`).
+     *
+     * @param int $id Primary key of the user row to delete (`UserID` in `Users`)
+     *
+     * @example DELETE /api/v1/users/1
+     */
+    public function destroy(int $id): JsonResponse
     {
-        return ["id" => 1]; // stub
+        return new JsonResponse(null, 204); // stub
     }
 
     private function getUsersByUsernamesQuery(): string
