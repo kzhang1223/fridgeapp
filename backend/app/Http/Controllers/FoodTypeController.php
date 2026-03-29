@@ -6,6 +6,22 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 class FoodTypeController extends Controller
 {
+    public function getStores(int $id): JsonResponse
+    {
+        $data = DB::select(
+            'SELECT DISTINCT s.name
+                FROM stores s, sellfood sf, food2 f2
+                WHERE sf.name = s.name AND sf.globalid = ?',
+                [$id]
+        );
+
+        if (count($data) <= 0) {
+            return new JsonResponse(["error" => "No stores found"], 404);
+        }
+
+        return new JsonResponse($data);
+    }
+
     /**
      * Add foodtype to the database.
      */

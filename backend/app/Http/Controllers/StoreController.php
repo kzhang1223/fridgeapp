@@ -31,6 +31,20 @@ class StoreController extends Controller
 
         return new JsonResponse($data);
     }
+    
+    public function getAll(): JsonResponse
+    {
+        $data = DB::select(
+            'SELECT *
+                FROM stores'
+        );
+
+        if (count($data) <= 0) {
+            return new JsonResponse(["error" => "No stores found"], 404);
+        }
+
+        return new JsonResponse($data);
+    }
 
     /**
      * Add store to the database.
