@@ -36,11 +36,19 @@ class FoodController extends Controller
 
         try {
             if ($expirationdate) {
-                DB::insert(
-                    'INSERT INTO food1 (expirationdate, spoiled) 
-                    VALUES (?, ?)', 
-                    [$expirationdate, $spoiled]
-                );
+                $foodonequery = DB::select(
+                    'SELECT *
+                    FROM Food1 f1 WHERE f1.expirationdate = ?',
+                    [$expirationdate]
+                ); 
+                if (count($foodonequery) <= 0) {
+                    DB::insert(
+                        'INSERT INTO food1 (expirationdate, spoiled) 
+                        VALUES (?, ?)', 
+                        [$expirationdate, $spoiled]
+                    );
+                }
+                
                 DB::insert(
                     'INSERT INTO food2 (expirationdate, isshared, name, quantity, globalid, shelfid, containerid, dateputin) 
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)', 
