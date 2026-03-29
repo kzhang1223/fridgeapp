@@ -60,6 +60,17 @@ Route::prefix('v1')->group(
     }
 );
 
+// Recipes
+Route::prefix('v1')->group(
+    function () {
+        Route::get('/recipes', [RecipesController::class, 'index']);
+        Route::get('/recipes/{id}', [RecipesController::class, 'show']);
+        Route::post('/recipes', [RecipesController::class, 'store']);
+        Route::patch('/recipes/{id}', [RecipesController::class, 'update']);
+        Route::delete('/recipes/{id}', [RecipesController::class, 'destroy']);
+    }
+);
+
 // Food
 Route::prefix('v1')->group(
     function () {
