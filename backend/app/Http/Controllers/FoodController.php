@@ -42,7 +42,7 @@ class FoodController extends Controller
 
         return new JsonResponse($data);
     }
-    
+
     /** Get food1 and food2 from foodid
      * 
      * If no food is found, return with 404 
