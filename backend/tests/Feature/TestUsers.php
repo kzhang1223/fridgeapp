@@ -359,4 +359,163 @@ class TestUsers extends TestCase
         $response->assertStatus(400);
         $response->assertExactJson(["error" => "Color must be a valid hex code"]);
     }
+
+    // ===============================
+    // PATCH /api/v1/users/{id}
+    // ===============================
+
+    public function test_patch_user_returns_200_and_updates_firstname_when_user_exists(): void
+    {
+        DB::table('users')->insert([
+            'username' => 'patchuser1',
+            'color' => '#000000',
+            'firstname' => 'Original',
+            'lastname' => 'Name',
+            'address' => '123 Main St, Anytown, USA',
+        ]);
+
+        $userId = DB::select('SELECT userid FROM users WHERE username = ?', ['patchuser1'])[0]->userid;
+
+        $response = $this->patchJson("/api/v1/users/{$userId}", [
+            'firstName' => 'New',
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertExactJson([
+            [
+                'userid' => $userId,
+                'username' => 'patchuser1',
+                'color' => '#000000',
+                'firstname' => 'New',
+                'lastname' => 'Name',
+                'address' => '123 Main St, Anytown, USA',
+            ],
+        ]);
+
+        $row = DB::select('SELECT * FROM users WHERE userid = ?', [$userId])[0];
+        $this->assertSame('New', $row->firstname);
+    }
+
+    public function test_patch_user_returns_404_when_user_does_not_exist(): void
+    {
+        $response = $this->patchJson('/api/v1/users/99999', [
+            'firstName' => 'Nobody',
+        ]);
+
+        $response->assertStatus(404);
+        $response->assertExactJson(['error' => 'User not found']);
+    }
+
+    public function test_patch_user_returns_409_when_username_conflicts_with_another_user(): void
+    {
+        DB::table('users')->insert([
+            ['username' => 'patch_user_a', 'color' => '#000000', 'firstname' => 'A', 'lastname' => 'One', 'address' => '1 St'],
+            ['username' => 'patch_user_b', 'color' => '#FFFFFF', 'firstname' => 'B', 'lastname' => 'Two', 'address' => '2 St'],
+        ]);
+
+        $idA = DB::select('SELECT userid FROM users WHERE username = ?', ['patch_user_a'])[0]->userid;
+
+        $response = $this->patchJson("/api/v1/users/{$idA}", [
+            'username' => 'patch_user_b',
+        ]);
+
+        $response->assertStatus(409);
+        $response->assertExactJson(['error' => 'Username is not available']);
+    }
+
+    public function test_patch_user_returns_400_when_color_is_not_a_valid_hex_code(): void
+    {
+        DB::table('users')->insert([
+            'username' => 'patch_color_user',
+            'color' => '#000000',
+            'firstname' => 'John',
+            'lastname' => 'Doe',
+            'address' => '123 Main St, Anytown, USA',
+        ]);
+
+        $userId = DB::select('SELECT userid FROM users WHERE username = ?', ['patch_color_user'])[0]->userid;
+
+        $response = $this->patchJson("/api/v1/users/{$userId}", [
+            'color' => 'yellow',
+        ]);
+
+        $response->assertStatus(400);
+        $response->assertExactJson(['error' => 'Color must be a valid hex code']);
+    }
+
+    public function test_patch_user_returns_400_when_body_has_no_updatable_fields_empty_object(): void
+    {
+        DB::table('users')->insert([
+            'username' => 'patch_empty_body',
+            'color' => '#000000',
+            'firstname' => 'John',
+            'lastname' => 'Doe',
+            'address' => '123 Main St, Anytown, USA',
+        ]);
+
+        $userId = DB::select('SELECT userid FROM users WHERE username = ?', ['patch_empty_body'])[0]->userid;
+
+        $response = $this->patchJson("/api/v1/users/{$userId}", []);
+
+        $response->assertStatus(400);
+        $response->assertExactJson(['error' => 'No fields to update']);
+    }
+
+    public function test_patch_user_returns_400_when_body_has_only_unrecognized_keys(): void
+    {
+        DB::table('users')->insert([
+            'username' => 'patch_unknown_keys',
+            'color' => '#000000',
+            'firstname' => 'John',
+            'lastname' => 'Doe',
+            'address' => '123 Main St, Anytown, USA',
+        ]);
+
+        $userId = DB::select('SELECT userid FROM users WHERE username = ?', ['patch_unknown_keys'])[0]->userid;
+
+        $response = $this->patchJson("/api/v1/users/{$userId}", [
+            'foo' => 'bar',
+        ]);
+
+        $response->assertStatus(400);
+        $response->assertExactJson(['error' => 'No fields to update']);
+    }
+
+    // ===============================
+    // DELETE /api/v1/users/{id}
+    // ===============================
+
+    // DELETE /api/v1/users/{id}
+    // Test the case where the user exists: 204 No Content and row removed from users
+    public function test_delete_user_returns_204_and_removes_row_when_user_exists(): void
+    {
+        DB::table('users')->insert([
+            'username' => 'deleteuser1',
+            'color' => '#000000',
+            'firstname' => 'Del',
+            'lastname' => 'Ete',
+            'address' => '123 Main St, Anytown, USA',
+        ]);
+
+        $userId = DB::select('SELECT userid FROM users WHERE username = ?', ['deleteuser1'])[0]->userid;
+
+        $response = $this->delete("/api/v1/users/{$userId}");
+
+        $response->assertNoContent();
+
+        $this->assertSame(
+            0,
+            DB::table('users')->where('userid', $userId)->count()
+        );
+    }
+
+    // DELETE /api/v1/users/{id}
+    // Test the case where the user does not exist and returns 404
+    public function test_delete_user_returns_404_when_user_does_not_exist(): void
+    {
+        $response = $this->delete('/api/v1/users/99999');
+
+        $response->assertStatus(404);
+        $response->assertExactJson(['error' => 'User not found']);
+    }
 }
