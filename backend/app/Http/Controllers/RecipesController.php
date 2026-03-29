@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class RecipesController extends Controller
 {
@@ -24,7 +25,11 @@ class RecipesController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        return new JsonResponse([]);
+        $data = DB::select(
+            'SELECT RecipeID, MealType, Name, PrepTime, HowManyItFeeds FROM Recipes LIMIT 50'
+        );
+
+        return new JsonResponse($data);
     }
 
     /**
@@ -46,7 +51,21 @@ class RecipesController extends Controller
      */
     public function show(int $id): JsonResponse
     {
-        return new JsonResponse([]);
+        $data = DB::select(
+            'SELECT RecipeID,
+                MealType,
+                Name,
+                PrepTime,
+                HowManyItFeeds
+            FROM Recipes WHERE recipeid = ?',
+            [$id]
+        );
+
+        if (count($data) !== 1) {
+            return new JsonResponse(['error' => 'Recipe not found'], 404);
+        }
+
+        return new JsonResponse($data);
     }
 
     /**
@@ -66,7 +85,23 @@ class RecipesController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
-        return new JsonResponse([]);
+        if (! $this->isRequiredFieldsProvided($request)) {
+            return new JsonResponse(['error' => 'Missing required fields'], 400);
+        }
+
+        $mealType = trim($request->input('mealType'));
+        $name = trim($request->input('name'));
+        $prepTime = (int) $request->input('prepTime');
+        $howManyItFeeds = (int) $request->input('howManyItFeeds');
+
+        $recipeId = DB::selectOne(
+            'INSERT INTO Recipes (MealType, Name, PrepTime, HowManyItFeeds)
+            VALUES (?, ?, ?, ?)
+            RETURNING RecipeID',
+            [$mealType, $name, $prepTime, $howManyItFeeds]
+        )->recipeid;
+
+        return new JsonResponse(['recipeid' => (int) $recipeId], 201);
     }
 
     /**
@@ -101,7 +136,59 @@ class RecipesController extends Controller
      */
     public function update(Request $request, int $id): JsonResponse
     {
-        return new JsonResponse([]);
+        $existing = DB::select(
+            'SELECT RecipeID FROM Recipes WHERE recipeid = ?',
+            [$id]
+        );
+
+        if (count($existing) !== 1) {
+            return new JsonResponse(['error' => 'Recipe not found'], 404);
+        }
+
+        $payload = $request->json()->all();
+        $updates = array_intersect_key($payload, array_flip(['mealType', 'name', 'prepTime', 'howManyItFeeds']));
+
+        if ($updates === []) {
+            return new JsonResponse(['error' => 'No fields to update'], 400);
+        }
+
+        $columnByKey = [
+            'mealType' => 'mealtype',
+            'name' => 'name',
+            'prepTime' => 'preptime',
+            'howManyItFeeds' => 'howmanyitfeeds',
+        ];
+
+        $setFragments = [];
+        $bindings = [];
+
+        foreach (['mealType', 'name', 'prepTime', 'howManyItFeeds'] as $key) {
+            if (! array_key_exists($key, $updates)) {
+                continue;
+            }
+
+            $setFragments[] = $columnByKey[$key] . ' = ?';
+            $bindings[] = $updates[$key];
+        }
+
+        $bindings[] = $id;
+
+        DB::update(
+            'UPDATE Recipes SET ' . implode(', ', $setFragments) . ' WHERE recipeid = ?',
+            $bindings
+        );
+
+        $data = DB::select(
+            'SELECT RecipeID,
+                MealType,
+                Name,
+                PrepTime,
+                HowManyItFeeds
+            FROM Recipes WHERE recipeid = ?',
+            [$id]
+        );
+
+        return new JsonResponse($data, 200);
     }
 
     /**
@@ -125,11 +212,17 @@ class RecipesController extends Controller
      */
     public function destroy(int $id): JsonResponse
     {
+        $deleted = DB::delete('DELETE FROM Recipes WHERE recipeid = ?', [$id]);
+
+        if ($deleted === 0) {
+            return new JsonResponse(['error' => 'Recipe not found'], 404);
+        }
+
         return new JsonResponse(null, 204);
     }
 
     /**
-     * @return bool True when mealType, name, prepTime, and howManyItFeeds are present and neither null nor empty string
+     * @return bool True when mealType and name are non-empty strings and prepTime and howManyItFeeds are non-zero integers
      */
     private function isRequiredFieldsProvided(Request $request): bool
     {
@@ -138,19 +231,21 @@ class RecipesController extends Controller
         $prepTime = $request->input('prepTime');
         $howManyItFeeds = $request->input('howManyItFeeds');
 
-        if ($mealType === null || $mealType === '') {
+        if (! is_string($mealType) || trim($mealType) === '') {
             return false;
         }
 
-        if ($name === null || $name === '') {
+        if (! is_string($name) || trim($name) === '') {
             return false;
         }
 
-        if ($prepTime === null || $prepTime === '') {
+        $prepTimeInt = filter_var($prepTime, FILTER_VALIDATE_INT);
+        if ($prepTimeInt === false || $prepTimeInt === 0) {
             return false;
         }
 
-        if ($howManyItFeeds === null || $howManyItFeeds === '') {
+        $howManyInt = filter_var($howManyItFeeds, FILTER_VALIDATE_INT);
+        if ($howManyInt === false || $howManyInt === 0) {
             return false;
         }
 
