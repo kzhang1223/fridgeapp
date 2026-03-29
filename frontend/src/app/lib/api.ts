@@ -16,3 +16,10 @@ export type Container = {
     containertype: string;
   };
   
+  export type Recipe = {
+    recipeid: number;
+    mealtype: string;
+    name: string;
+    preptime: number;
+    howmanyitfeeds: number;
+  };
