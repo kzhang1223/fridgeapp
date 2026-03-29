@@ -481,4 +481,41 @@ class TestUsers extends TestCase
         $response->assertExactJson(['error' => 'No fields to update']);
     }
 
+    // ===============================
+    // DELETE /api/v1/users/{id}
+    // ===============================
+
+    // DELETE /api/v1/users/{id}
+    // Test the case where the user exists: 204 No Content and row removed from users
+    public function test_delete_user_returns_204_and_removes_row_when_user_exists(): void
+    {
+        DB::table('users')->insert([
+            'username' => 'deleteuser1',
+            'color' => '#000000',
+            'firstname' => 'Del',
+            'lastname' => 'Ete',
+            'address' => '123 Main St, Anytown, USA',
+        ]);
+
+        $userId = DB::select('SELECT userid FROM users WHERE username = ?', ['deleteuser1'])[0]->userid;
+
+        $response = $this->delete("/api/v1/users/{$userId}");
+
+        $response->assertNoContent();
+
+        $this->assertSame(
+            0,
+            DB::table('users')->where('userid', $userId)->count()
+        );
+    }
+
+    // DELETE /api/v1/users/{id}
+    // Test the case where the user does not exist and returns 404
+    public function test_delete_user_returns_404_when_user_does_not_exist(): void
+    {
+        $response = $this->delete('/api/v1/users/99999');
+
+        $response->assertStatus(404);
+        $response->assertExactJson(['error' => 'User not found']);
+    }
 }
