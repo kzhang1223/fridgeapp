@@ -49,7 +49,6 @@ export default function CreateFoodForm() {
 
   async function handleSave(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setLoading(true);
     const form = e.currentTarget;
 
     const name = (form.elements.namedItem("name") as HTMLInputElement).value;
@@ -64,6 +63,13 @@ export default function CreateFoodForm() {
       .value;
     const foodType = (form.elements.namedItem("foodType") as HTMLSelectElement)
       .value;
+    console.log(foodType);
+    if (name == "" || datePutIn == "" || foodType == "blank") {
+      window.confirm("Missing Name, Date Put In or Food Type");
+      return;
+    }
+
+    setLoading(true);
     const body: Record<string, unknown> = {
       expirationdate: null,
       spoiled: null,
@@ -145,7 +151,7 @@ export default function CreateFoodForm() {
         <div className="flex flex-col gap-1">
           <span className="mb-1 text-gray-700">Name</span>
           <label htmlFor="rename-food-type-id" className="sr-only">
-            Name
+            Name*
           </label>
           <input
             id="create-food-name"
@@ -158,7 +164,7 @@ export default function CreateFoodForm() {
         <div className="flex flex-col gap-1">
           <span className="mb-1 text-gray-700">Date Put In</span>
           <label htmlFor="date-put-in" className="sr-only">
-            Date Put In
+            Date Put In*
           </label>
           <input
             id="date-put-in"
@@ -210,11 +216,14 @@ export default function CreateFoodForm() {
           </div>
         </div>
         <div className="flex flex-col gap-1">
-          <span className="mb-1 text-gray-700">Food Type</span>
+          <span className="mb-1 text-gray-700">Food Type*</span>
           <select
             name="foodType"
             className="rounded-lg border border-gray-300 px-4 py-2 text-sm focus:ring-2 focus:ring-blue-400 focus:outline-none"
           >
+            <option key="blank" value="blank">
+              Choose a Food Type
+            </option>
             {foodTypes.map((name) => (
               <option key={name} value={name}>
                 {name}
