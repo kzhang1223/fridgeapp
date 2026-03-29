@@ -292,7 +292,6 @@ VALUES (1, 1, 4.99),
     (4, 10, 1.99),
     (5, 8, 4.49);
 INSERT INTO FoodPromotion (
-        ID,
         Label,
         Discount,
         StartDate,
@@ -301,7 +300,6 @@ INSERT INTO FoodPromotion (
         GlobalID
     )
 VALUES (
-        1,
         'Spring Sale',
         '20%',
         '2026-03-01',
@@ -310,7 +308,6 @@ VALUES (
         1
     ),
     (
-        2,
         'Easter Deal',
         '15%',
         '2026-03-25',
@@ -319,7 +316,6 @@ VALUES (
         2
     ),
     (
-        3,
         'Bulk Buy',
         '10%',
         '2026-03-01',
@@ -328,7 +324,6 @@ VALUES (
         6
     ),
     (
-        4,
         'Fresh Week',
         '25%',
         '2026-03-06',
@@ -337,7 +332,6 @@ VALUES (
         4
     ),
     (
-        5,
         'Weekend Special',
         '30%',
         '2026-03-07',
@@ -440,17 +434,16 @@ VALUES (
         '2026-03-03'
     );
 INSERT INTO Recipes (
-        RecipeID,
         MealType,
         Name,
         PrepTime,
         HowManyItFeeds
     )
-VALUES (1, 'Breakfast', 'Classic Omelette', 10, 2),
-    (2, 'Lunch', 'Caesar Salad', 15, 4),
-    (3, 'Dinner', 'Chicken Stir Fry', 25, 3),
-    (4, 'Breakfast', 'Blueberry Smoothie', 5, 2),
-    (5, 'Lunch', 'Grilled Cheese Sandwich', 10, 1);
+VALUES ('Breakfast', 'Classic Omelette', 10, 2),
+    ('Lunch', 'Caesar Salad', 15, 4),
+    ('Dinner', 'Chicken Stir Fry', 25, 3),
+    ('Breakfast', 'Blueberry Smoothie', 5, 2),
+    ('Lunch', 'Grilled Cheese Sandwich', 10, 1);
 INSERT INTO PartOf (RecipeID, GlobalID, QuantityNeeded)
 VALUES (1, 2, 3.0),
     (1, 9, 1.0),
