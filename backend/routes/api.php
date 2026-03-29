@@ -46,6 +46,7 @@ Route::prefix('v1')->group(
         Route::post('/food', [FoodController::class, 'store']);
         Route::patch('/food/{id}', [FoodController::class, 'update']);
         Route::delete('/food/{id}', [FoodController::class, 'destroy']);
+        Route::get('/query/food/{date}', [FoodController::class, 'getExpireByDate']);
     }
 );
 
