@@ -229,7 +229,79 @@ class UsersController extends Controller
      */
     public function update(Request $request, int $id): JsonResponse
     {
-        return new JsonResponse([], 200);
+        $UNIQUE_CONSTRAINT_VIOLATION = '23505';
+        $CHECK_CONSTRAINT_VIOLATION = '23514';
+
+        $existing = DB::select(
+            'SELECT UserID,
+                Color,
+                Username,
+                FirstName,
+                LastName,
+                Address
+                FROM Users WHERE userid = ?',
+            [$id]
+        );
+
+        if (count($existing) !== 1) {
+            return new JsonResponse(['error' => 'User not found'], 404);
+        }
+
+        $payload = $request->json()->all();
+        $allowedKeys = ['color', 'username', 'firstName', 'lastName', 'address'];
+        $updates = array_intersect_key($payload, array_flip($allowedKeys));
+
+        if ($updates === []) {
+            return new JsonResponse(['error' => 'No fields to update'], 400);
+        }
+
+        if (array_key_exists('color', $updates) && ! $this->isValidHexCode((string) $updates['color'])) {
+            return new JsonResponse(['error' => 'Color must be a valid hex code'], 400);
+        }
+
+        $setFragments = [];
+        $bindings = [];
+
+        foreach ($allowedKeys as $key) {
+            if (! array_key_exists($key, $updates)) {
+                continue;
+            }
+
+            $setFragments[] = "{$key} = ?";
+            $bindings[] = (string) $updates[$key];
+        }
+
+        $bindings[] = $id;
+        
+        try {
+            DB::update(
+                'UPDATE Users SET ' . implode(', ', $setFragments) . ' WHERE userid = ?',
+                $bindings
+            );
+        } catch (\Exception $e) {
+            if ($e->getCode() === $UNIQUE_CONSTRAINT_VIOLATION) {
+                return new JsonResponse(['error' => 'Username is not available'], 409);
+            }
+
+            if ($e->getCode() === $CHECK_CONSTRAINT_VIOLATION) {
+                return new JsonResponse(['error' => 'Color must be a valid hex code'], 400);
+            }
+
+            throw $e;
+        }
+
+        $data = DB::select(
+            'SELECT UserID,
+                Color,
+                Username,
+                FirstName,
+                LastName,
+                Address
+                FROM Users WHERE userid = ?',
+            [$id]
+        );
+
+        return new JsonResponse($data, 200);
     }
 
     /**
