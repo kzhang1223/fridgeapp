@@ -9,6 +9,7 @@ use App\Http\Controllers\ContainerController;
 use App\Http\Controllers\FreezerController;
 use App\Http\Controllers\FridgeController;
 use App\Http\Controllers\ShelfController;
+use App\Http\Controllers\StoreController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -85,5 +86,15 @@ Route::prefix('v1')->group(
         Route::post('/shelf', [ShelfController::class, 'store']);
         Route::delete('/shelf', [ShelfController::class, 'destroy']);
         Route::patch('/shelf', [ShelfController::class, 'update']);
+    }
+);
+
+// Stores
+Route::prefix('v1')->group(
+    function () {
+        Route::post('/stores', [StoreController::class, 'store']);
+        Route::get('/stores/{id}', [StoreController::class, 'show']);
+        Route::patch('/stores/{id}', [StoreController::class, 'update']);
+        Route::delete('/stores/{id}', [StoreController::class, 'destroy']);
     }
 );

@@ -6,7 +6,10 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 class FoodTypeController extends Controller
 {
-    function store(Request $request): array
+    /**
+     * Add foodtype to the database.
+     */
+    function store(Request $request): JsonResponse
     {
         $name = $request->input('name');
         $globalid = $request->input('globalid');
@@ -19,11 +22,17 @@ class FoodTypeController extends Controller
                 [$name, $globalid, $category, $isperishable]
             );
         } catch (\Exception $e) {
-            return ['error' => $e->getMessage()];
+            return new JsonResponse(['error' => $e->getMessage()]);
         }
-        return ['message' => 'Successfully created food type'];
+        return new JsonResponse(['message' => 'Successfully created food type']);
     }
 
+    /** Get all the names from foodtype
+     * 
+     * If no names are found, return with 404 
+     * else return with 200 response with name data
+     * 
+     */
     function getAll(): JsonResponse
     {
         $data = DB::select(
@@ -38,6 +47,12 @@ class FoodTypeController extends Controller
         return new JsonResponse($data);
     }
 
+    /** Get globalid from foodtype
+     * 
+     * If no globalid is found, return with 404 
+     * else return with 200 response with globalid data
+     * 
+     */
     function getID(string $foodtype): JsonResponse 
     {
         $data = DB::select(
@@ -53,6 +68,13 @@ class FoodTypeController extends Controller
         return new JsonResponse($data);
     }
 
+
+    /** Get foodtype from globalid
+     * 
+     * If no foodtype is found, return with 404 
+     * else return with 200 response with foodtype data
+     * 
+     */
     function show(int $id): JsonResponse
     {
         $data = DB::select(
@@ -68,7 +90,10 @@ class FoodTypeController extends Controller
         return new JsonResponse($data);
     }
 
-    function update(Request $request, int $id): array
+    /** Updates foodtype based on given request and globalid
+      * only updates name, category and isperishable
+      */
+    function update(Request $request, int $id): JsonResponse
     {
         $name = $request->input('name');
         $category = $request->input('category');
@@ -85,17 +110,20 @@ class FoodTypeController extends Controller
             }
             
         } catch (\Exception $e) {
-            return ['error' => $e->getMessage()];
+            return new JsonResponse(['error' => $e->getMessage()]);
         }
-        return ['message' => 'Successfully updated food type'];
+        return new JsonResponse(['message' => 'Successfully updated food type']);
     }
-    function destroy(int $id)
+
+    /** Deletes foodtype given globalid
+      */
+    function destroy(int $id): JsonResponse
     {
         try {
             DB::delete('DELETE FROM foodType WHERE globalid = ?', [$id]);
         } catch (\Exception $e) {
-            return ['error' => $e->getMessage()];
+            return new JsonResponse(['error' => $e->getMessage()]);
         }
-        return ['message' => 'Successfully deleted food type'];
+        return new JsonResponse(['message' => 'Successfully deleted food type']);
     }
 }

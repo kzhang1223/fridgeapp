@@ -13,12 +13,12 @@ DROP TABLE IF EXISTS Users CASCADE;
 DROP TABLE IF EXISTS FoodType CASCADE;
 DROP TABLE IF EXISTS Stores CASCADE;
 CREATE TABLE Stores (
+    StoreID INTEGER GENERATED ALWAYS AS IDENTITY,
     Name VARCHAR,
     Address VARCHAR,
     Hours VARCHAR,
-    Distance DOUBLE PRECISION,
     Type VARCHAR,
-    PRIMARY KEY (Name, Address)
+    PRIMARY KEY (StoreID)
 );
 CREATE TABLE FoodType (
     GlobalID INTEGER PRIMARY KEY,
@@ -27,12 +27,11 @@ CREATE TABLE FoodType (
     IsPerishable BOOLEAN
 );
 CREATE TABLE SellFood (
-    Name VARCHAR,
-    Address VARCHAR,
+    StoreID INTEGER,
     GlobalID INTEGER,
     price DOUBLE PRECISION,
-    PRIMARY KEY (Name, Address, GlobalID),
-    FOREIGN KEY (Name, Address) REFERENCES Stores(Name, Address) ON DELETE CASCADE ON UPDATE CASCADE,
+    PRIMARY KEY (StoreID, GlobalID),
+    FOREIGN KEY (StoreID) REFERENCES Stores(StoreID) ON DELETE CASCADE ON UPDATE CASCADE,
     FOREIGN KEY (GlobalID) REFERENCES FoodType(GlobalID) ON DELETE CASCADE ON UPDATE CASCADE
 );
 CREATE TABLE FoodPromotion (
@@ -41,11 +40,10 @@ CREATE TABLE FoodPromotion (
     Discount VARCHAR,
     StartDate DATE,
     EndDate DATE,
-    Name VARCHAR NOT NULL,
-    Address VARCHAR NOT NULL,
+    StoreID INTEGER NOT NULL,
     GlobalID INTEGER NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (Name, Address) REFERENCES Stores (Name, Address) ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (StoreID) REFERENCES Stores (StoreID) ON DELETE CASCADE ON UPDATE CASCADE,
     FOREIGN KEY (GlobalID) REFERENCES FoodType(GlobalID) ON DELETE CASCADE ON UPDATE CASCADE
 );
 CREATE TABLE Food1 (
@@ -143,40 +141,35 @@ VALUES (1, 'Whole Milk', 'Dairy', true),
         'Vegetable',
         false
     );
-INSERT INTO Stores (Name, Address, Hours, Distance, Type)
+INSERT INTO Stores (Name, Address, Hours, Type)
 VALUES (
         'Walmart',
         '1234 Main St, Vancouver',
         '7:00am-11:00pm',
-        1.5,
         'Grocery'
     ),
     (
         'Safeway',
         '456 Oak Ave, Vancouver',
         '6:00am-12:00am',
-        3.2,
         'Grocery'
     ),
     (
         'Costco',
         '789 Costco Way, Burnaby',
         '10:00am-8:00pm',
-        7.8,
         'Wholesale'
     ),
     (
         '7-Eleven',
         '101 Corner St, Vancouver',
         '12:00am-11:59pm',
-        0.3,
         'Convenience'
     ),
     (
         'FreshCo',
         '202 Market Blvd, Vancouver',
         '8:00am-10:00pm',
-        2.1,
         'Grocery'
     );
 INSERT INTO Food1 (ExpirationDate, Spoiled)
@@ -287,30 +280,24 @@ VALUES (1, '2025-06-01'),
     (3, '2025-09-15'),
     (4, '2025-03-01'),
     (5, '2024-06-01');
-INSERT INTO SellFood (Name, Address, GlobalID, price)
-VALUES ('Walmart', '1234 Main St, Vancouver', 1, 4.99),
-    ('Walmart', '1234 Main St, Vancouver', 2, 5.49),
-    ('Walmart', '1234 Main St, Vancouver', 3, 9.99),
-    ('Safeway', '456 Oak Ave, Vancouver', 1, 5.29),
-    ('Safeway', '456 Oak Ave, Vancouver', 8, 3.99),
-    ('Costco', '789 Costco Way, Burnaby', 6, 12.99),
-    ('Costco', '789 Costco Way, Burnaby', 7, 8.99),
-    ('FreshCo', '202 Market Blvd, Vancouver', 4, 2.99),
-    (
-        'FreshCo',
-        '202 Market Blvd, Vancouver',
-        10,
-        1.99
-    ),
-    ('7-Eleven', '101 Corner St, Vancouver', 8, 4.49);
+INSERT INTO SellFood (StoreID, GlobalID, price)
+VALUES (1, 1, 4.99),
+    (1, 2, 5.49),
+    (1, 3, 9.99),
+    (2, 1, 5.29),
+    (2, 8, 3.99),
+    (3, 6, 12.99),
+    (3, 7, 8.99),
+    (4, 4, 2.99),
+    (4, 10, 1.99),
+    (5, 8, 4.49);
 INSERT INTO FoodPromotion (
         ID,
         Label,
         Discount,
         StartDate,
         EndDate,
-        Name,
-        Address,
+        StoreID,
         GlobalID
     )
 VALUES (
@@ -319,8 +306,7 @@ VALUES (
         '20%',
         '2026-03-01',
         '2026-03-31',
-        'Walmart',
-        '1234 Main St, Vancouver',
+        1,
         1
     ),
     (
@@ -329,8 +315,7 @@ VALUES (
         '15%',
         '2026-03-25',
         '2026-04-05',
-        'Safeway',
-        '456 Oak Ave, Vancouver',
+        2,
         2
     ),
     (
@@ -339,8 +324,7 @@ VALUES (
         '10%',
         '2026-03-01',
         '2026-05-01',
-        'Costco',
-        '789 Costco Way, Burnaby',
+        3,
         6
     ),
     (
@@ -349,8 +333,7 @@ VALUES (
         '25%',
         '2026-03-06',
         '2026-03-12',
-        'FreshCo',
-        '202 Market Blvd, Vancouver',
+        4,
         4
     ),
     (
@@ -359,8 +342,7 @@ VALUES (
         '30%',
         '2026-03-07',
         '2026-03-08',
-        'Safeway',
-        '456 Oak Ave, Vancouver',
+        2,
         8
     );
 INSERT INTO Shelf (

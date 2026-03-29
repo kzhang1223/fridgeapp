@@ -7,6 +7,12 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 class FoodController extends Controller
 {
+    /** Get food1 and food2 from foodid
+     * 
+     * If no food is found, return with 404 
+     * else return with 200 response with food1 and food2 data
+     * 
+     */
     public function show(int $id): JsonResponse
     {
         $data = DB::select(
@@ -22,7 +28,10 @@ class FoodController extends Controller
         return new JsonResponse($data);
     }
 
-    public function store(Request $request): array
+    /**
+     * Add food to the database.
+     */
+    public function store(Request $request): JsonResponse
     {
         $expirationdate = $request->input('expirationdate');
         $spoiled = $request->input('spoiled');
@@ -55,12 +64,15 @@ class FoodController extends Controller
             }
            
         } catch (\Exception $e) {
-            return ['error' => $e->getMessage()];
+            return new JsonResponse(['error' => $e->getMessage()]);
         }
-        return ['message' => 'Successfully created food'];
+        return new JsonResponse(['message' => 'Successfully created food']);
     }
 
-    public function update(Request $request, int $id): array
+    /** Updates food based on given request and foodid
+      * only updates expirationdate, spoiled, isshared, name, quantity and dateputin
+      */
+    public function update(Request $request, int $id): JsonResponse
     {
         $expirationdate = $request->input('expirationdate');
         $spoiled = $request->input('spoiled');
@@ -100,12 +112,15 @@ class FoodController extends Controller
                 DB::update('UPDATE food2 SET dateputin = ? WHERE foodid = ?', [$dateputin, $id]);
             }
         } catch (\Exception $e) {
-            return ['error' => $e->getMessage()];
+            return new JsonResponse(['error' => $e->getMessage()]);
         }
-        return ['message' => 'Successfully updated food'];
+        return new JsonResponse(['message' => 'Successfully updated food']);
     }
 
-    public function destroy(int $id): array
+    /** Deletes food given foodid
+      * will delete from both food1 and food2
+      */
+    public function destroy(int $id): JsonResponse
     {
         try {
             $result = DB::select(
@@ -119,8 +134,8 @@ class FoodController extends Controller
             }
             DB::delete('DELETE FROM food2 WHERE foodid = ?', [$id]);
         } catch (\Exception $e) {
-            return ['error' => $e->getMessage()];
+            return new JsonResponse(['error' => $e->getMessage()]);
         }
-        return ['message' => 'Successfully deleted food'];
+        return new JsonResponse(['message' => 'Successfully deleted food']);
     }
 }
