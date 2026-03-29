@@ -7,6 +7,27 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 class FoodController extends Controller
 {
+    /** Get food1 and food2 from expiration date
+     * 
+     * If no food is found, return No food found
+     * else return with 200 response with food1 and food2 data
+     * 
+     */
+    public function getExpireByDate(string $date): JsonResponse
+    {
+        $data = DB::select(
+            'SELECT *
+                FROM Food1 f1, Food2 f2 WHERE f1.expirationdate <= ? AND f1.expirationdate = f2.expirationdate',
+            [$date]
+        );
+
+        if (count($data) <= 0) {
+            return new JsonResponse(["No food found"]);
+        }
+
+        return new JsonResponse($data);
+    }
+
     /** Get food1 and food2 from foodid
      * 
      * If no food is found, return with 404 
@@ -45,11 +66,19 @@ class FoodController extends Controller
 
         try {
             if ($expirationdate) {
-                DB::insert(
-                    'INSERT INTO food1 (expirationdate, spoiled) 
-                    VALUES (?, ?)', 
-                    [$expirationdate, $spoiled]
-                );
+                $foodonequery = DB::select(
+                    'SELECT *
+                    FROM Food1 f1 WHERE f1.expirationdate = ?',
+                    [$expirationdate]
+                ); 
+                if (count($foodonequery) <= 0) {
+                    DB::insert(
+                        'INSERT INTO food1 (expirationdate, spoiled) 
+                        VALUES (?, ?)', 
+                        [$expirationdate, $spoiled]
+                    );
+                }
+                
                 DB::insert(
                     'INSERT INTO food2 (expirationdate, isshared, name, quantity, globalid, shelfid, containerid, dateputin) 
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)', 
