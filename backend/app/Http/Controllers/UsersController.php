@@ -323,7 +323,13 @@ class UsersController extends Controller
      */
     public function destroy(int $id): JsonResponse
     {
-        return new JsonResponse(null, 204); // stub
+        $deleted = DB::delete('DELETE FROM Users WHERE userid = ?', [$id]);
+
+        if ($deleted === 0) {
+            return new JsonResponse(['error' => 'User not found'], 404);
+        }
+
+        return new JsonResponse(null, 204);
     }
 
     private function getUsersByUsernamesQuery(): string
