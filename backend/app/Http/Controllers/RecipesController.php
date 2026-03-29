@@ -128,4 +128,32 @@ class RecipesController extends Controller
         return new JsonResponse(null, 204);
     }
 
+    /**
+     * @return bool True when mealType, name, prepTime, and howManyItFeeds are present and neither null nor empty string
+     */
+    private function isRequiredFieldsProvided(Request $request): bool
+    {
+        $mealType = $request->input('mealType');
+        $name = $request->input('name');
+        $prepTime = $request->input('prepTime');
+        $howManyItFeeds = $request->input('howManyItFeeds');
+
+        if ($mealType === null || $mealType === '') {
+            return false;
+        }
+
+        if ($name === null || $name === '') {
+            return false;
+        }
+
+        if ($prepTime === null || $prepTime === '') {
+            return false;
+        }
+
+        if ($howManyItFeeds === null || $howManyItFeeds === '') {
+            return false;
+        }
+
+        return true;
+    }
 }
