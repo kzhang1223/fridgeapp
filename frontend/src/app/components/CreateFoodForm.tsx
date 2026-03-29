@@ -49,7 +49,6 @@ export default function CreateFoodForm() {
 
   async function handleSave(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setLoading(true);
     const form = e.currentTarget;
 
     const name = (form.elements.namedItem("name") as HTMLInputElement).value;
