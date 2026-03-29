@@ -8,6 +8,7 @@ export default function CreateFoodForm() {
   const [foodTypes, setFoodTypes] = useState<string[]>([]);
   const params = useParams();
   const { shelfid } = params;
+  const [loading, setLoading] = useState<boolean>(false);
 
   async function loadFoodTypes(): Promise<string[]> {
     const getAllResponse = await fetch(`${API_BASE_URL}/v1/food-types`, {
@@ -48,6 +49,7 @@ export default function CreateFoodForm() {
 
   async function handleSave(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setLoading(true);
     const form = e.currentTarget;
 
     const name = (form.elements.namedItem("name") as HTMLInputElement).value;
@@ -117,19 +119,23 @@ export default function CreateFoodForm() {
       body.globalid = foodTypeData;
     }
 
-    const response = await fetch(`${API_BASE_URL}/v1/food`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-
-    form.reset();
-
-    if (!response.ok) {
+    let response: Response | null = null;
+    try {
+      response = await fetch(`${API_BASE_URL}/v1/food`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    } catch {
       return;
-    } else {
-      console.log("POST /v1/food succeeded:", response.status, body);
-      return;
+    } finally {
+      if (response?.ok) {
+        form.reset();
+        console.log("POST /v1/food succeeded:", response.status, body);
+        window.confirm("Food Saved!");
+      }
+
+      setLoading(false);
     }
   }
 
@@ -218,10 +224,12 @@ export default function CreateFoodForm() {
         </div>
         <button
           type="submit"
-          className="mt-2 rounded-lg bg-blue-500 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600"
+          disabled={loading}
+          className="mt-2 rounded-lg bg-blue-500 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Save
+          {loading ? "Saving..." : "Save"}
         </button>
+        {loading && <p className="text-sm text-gray-600">Saving details...</p>}
       </form>
     </div>
   );
