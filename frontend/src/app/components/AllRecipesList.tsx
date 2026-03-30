@@ -79,5 +79,7 @@ export default function AllRecipesList() {
         </button>
       </div>
     </div>
+
+    
   );
 }
