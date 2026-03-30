@@ -1,7 +1,7 @@
 "use client";
 
 import AddUser from "../components/AddUser";
-import BackToFridgeButton from "../components/BackToFridgeButton";
+import BackButton from "../components/BackButton";
 
 export default function HomePage() {
   return (
@@ -12,7 +12,7 @@ export default function HomePage() {
         <AddUser />
 
         <div className="flex justify-center">
-          <BackToFridgeButton />
+          <BackButton />
         </div>
       </div>
     </main>
