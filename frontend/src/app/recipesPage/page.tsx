@@ -14,6 +14,7 @@ export default function HomePage() {
           <AllRecipesList/>
           </p>
         </section>
+        
         <BackButtonToFridge/>
       </div>
     </main>
