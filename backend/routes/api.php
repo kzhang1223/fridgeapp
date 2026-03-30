@@ -11,6 +11,7 @@ use App\Http\Controllers\FridgeController;
 use App\Http\Controllers\RecipesController;
 use App\Http\Controllers\ShelfController;
 use App\Http\Controllers\StoreController;
+use App\Http\Controllers\FoodPromotionsController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -109,5 +110,16 @@ Route::prefix('v1')->group(
         Route::get('/stores/{id}', [StoreController::class, 'show']);
         Route::patch('/stores/{id}', [StoreController::class, 'update']);
         Route::delete('/stores/{id}', [StoreController::class, 'destroy']);
+    }
+);
+
+// Food Promotions
+Route::prefix('v1')->group(
+    function () {
+        Route::get('/food-promotions', [FoodPromotionsController::class, 'index']);
+        Route::get('/food-promotions/{id}', [FoodPromotionsController::class, 'show']);
+        Route::post('/food-promotions', [FoodPromotionsController::class, 'store']);
+        Route::patch('/food-promotions/{id}', [FoodPromotionsController::class, 'update']);
+        Route::delete('/food-promotions/{id}', [FoodPromotionsController::class, 'destroy']);
     }
 );
