@@ -40,11 +40,10 @@ CREATE TABLE FoodPromotions (
     Discount VARCHAR NOT NULL,
     StartDate DATE NOT NULL,
     EndDate DATE NOT NULL,
-    Name VARCHAR NOT NULL,
-    Address VARCHAR NOT NULL,
+    StoreID INTEGER NOT NULL,
     GlobalID INTEGER NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (Name, Address) REFERENCES Stores (Name, Address) ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (StoreID) REFERENCES Stores (StoreID) ON DELETE CASCADE ON UPDATE CASCADE,
     FOREIGN KEY (GlobalID) REFERENCES FoodType(GlobalID) ON DELETE CASCADE ON UPDATE CASCADE
 );
 CREATE TABLE Food1 (
@@ -292,7 +291,7 @@ VALUES (1, 1, 4.99),
     (4, 4, 2.99),
     (4, 10, 1.99),
     (5, 8, 4.49);
-INSERT INTO FoodPromotion (
+INSERT INTO FoodPromotions (
         Label,
         Discount,
         StartDate,
