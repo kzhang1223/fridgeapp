@@ -7,10 +7,19 @@ export default function AllRecipesList() {
   const [recipes, setRecipes] = useState<FoodType[]>([]); // TODO: update to Recipes
   const [loading, setLoading] = useState(false);
 
-  const fetchRecipes = useCallback(async () => {
+  const fetchRecipes = useCallback(async (filterPrepTime: number) => {
     setLoading(true);
+    let url;
+    if (filterPrepTime == 10) {
+        url = `${API_BASE_URL}/v1/food-types`;//TODO update w/ wtv we use for <10 filter
+    } else if (2) {
+        url = `${API_BASE_URL}/v1/food-types`;//TODO update w/ wtv we use for mealtype filter
+    }  else {
+        url = `${API_BASE_URL}/v1/food-types`;// TODO: replace with recipes list
+    }
+    
     try {
-      const res = await fetch(`${API_BASE_URL}/v1/food-types`); // TODO: replace with recipes list
+      const res = await fetch(url); 
       const data = (await res.json()) as FoodType[]; // TODO: update to Recipes
       setRecipes(data);
     } finally {
@@ -19,7 +28,7 @@ export default function AllRecipesList() {
   }, []);
 
   useEffect(() => {
-    void fetchRecipes();
+    void fetchRecipes(0);
   }, [fetchRecipes]);
 
   return (
@@ -42,6 +51,32 @@ export default function AllRecipesList() {
           ))}
         </div>
       )}
+
+        <div className="flex justify-center mt-6" style = {{gap: "20px"}}> 
+        <button
+          type="button"
+          onClick={() => fetchRecipes(10)}
+          className="rounded-lg bg-blue-500 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600"
+        >
+          Quick
+        </button>
+        <button
+          type="button"
+          onClick={() => fetchRecipes(2)}
+          className="rounded-lg bg-blue-500 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600"
+        >
+          Breakfast
+        </button>
+        <button
+          type="button"
+          onClick={() => fetchRecipes(0)}
+          className="rounded-lg bg-red-500 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-red-600"
+        >
+          Reset
+        </button>
+        </div>
     </div>
+
+    
   );
 }
