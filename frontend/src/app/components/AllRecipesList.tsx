@@ -18,7 +18,6 @@ export default function AllRecipesList() {
       url = `${API_BASE_URL}/v1/recipes`;
     }
 
-
     try {
       const res = await fetch(url);
       const data = (await res.json()) as Recipe[];
@@ -79,7 +78,5 @@ export default function AllRecipesList() {
         </button>
       </div>
     </div>
-
-    
   );
 }
