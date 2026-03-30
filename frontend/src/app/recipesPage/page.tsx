@@ -1,5 +1,5 @@
 import AllRecipesList from "../components/AllRecipesList";
-import BackButtonToFridge from "../components/BackButtonToFridge";
+import BackButton from "../components/BackButton";
 
 export default function HomePage() {
   return (
@@ -14,8 +14,7 @@ export default function HomePage() {
           <AllRecipesList/>
           </p>
         </section>
-        
-        <BackButtonToFridge/>
+        <BackButton/>
       </div>
     </main>
 
