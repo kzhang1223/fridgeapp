@@ -28,6 +28,7 @@ Route::prefix('v1')->group(
         Route::get('/food-types', [FoodTypeController::class, 'getAll']);
         Route::get('/food-types/{id}', [FoodTypeController::class, 'getStores']);
         Route::get('/food-types/{foodtype}', [FoodTypeController::class, 'getID']);
+        Route::get('/food-types/id/{id}', [FoodTypeController::class, 'show']);
         Route::patch('/food-types/{id}', [FoodTypeController::class, 'update']);
         Route::delete('/food-types/{id}', [FoodTypeController::class, 'destroy']);
     }
