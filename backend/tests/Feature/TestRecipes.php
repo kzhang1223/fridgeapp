@@ -55,6 +55,157 @@ class TestRecipes extends TestCase
         $response->assertJsonCount(50);
     }
 
+    public function test_get_recipes_filters_by_preptimelt(): void
+    {
+        DB::table('recipes')->insert([
+            ['mealtype' => 'Breakfast', 'name' => 'Quick Oats', 'preptime' => 5, 'howmanyitfeeds' => 1],
+            ['mealtype' => 'Breakfast', 'name' => 'Baked Oats', 'preptime' => 30, 'howmanyitfeeds' => 2],
+        ]);
+
+        $quickOats = DB::select('SELECT recipeid FROM recipes WHERE name = ?', ['Quick Oats'])[0];
+
+        $response = $this->get('/api/v1/recipes?preptimelt=10');
+
+        $response->assertOk();
+        $response->assertExactJson([
+            [
+                'recipeid' => (int) $quickOats->recipeid,
+                'mealtype' => 'Breakfast',
+                'name' => 'Quick Oats',
+                'preptime' => 5,
+                'howmanyitfeeds' => 1,
+            ],
+        ]);
+    }
+
+    public function test_get_recipes_returns_empty_when_preptimelt_matches_nothing(): void
+    {
+        DB::table('recipes')->insert([
+            'mealtype' => 'Dinner',
+            'name' => 'Slow Stew',
+            'preptime' => 30,
+            'howmanyitfeeds' => 4,
+        ]);
+
+        $response = $this->get('/api/v1/recipes?preptimelt=5');
+
+        $response->assertOk();
+        $response->assertExactJson([]);
+    }
+
+    public function test_get_recipes_filters_by_mealtype(): void
+    {
+        DB::table('recipes')->insert([
+            ['mealtype' => 'Breakfast', 'name' => 'Pancakes', 'preptime' => 15, 'howmanyitfeeds' => 2],
+            ['mealtype' => 'Dinner', 'name' => 'Soup', 'preptime' => 20, 'howmanyitfeeds' => 2],
+        ]);
+
+        $pancakes = DB::select('SELECT recipeid FROM recipes WHERE name = ?', ['Pancakes'])[0];
+
+        $response = $this->get('/api/v1/recipes?mealtype=Breakfast');
+
+        $response->assertOk();
+        $response->assertExactJson([
+            [
+                'recipeid' => (int) $pancakes->recipeid,
+                'mealtype' => 'Breakfast',
+                'name' => 'Pancakes',
+                'preptime' => 15,
+                'howmanyitfeeds' => 2,
+            ],
+        ]);
+    }
+
+    public function test_get_recipes_returns_empty_when_mealtype_matches_nothing(): void
+    {
+        DB::table('recipes')->insert([
+            'mealtype' => 'Dinner',
+            'name' => 'Roast',
+            'preptime' => 50,
+            'howmanyitfeeds' => 5,
+        ]);
+
+        $response = $this->get('/api/v1/recipes?mealtype=Lunch');
+
+        $response->assertOk();
+        $response->assertExactJson([]);
+    }
+
+    public function test_get_recipes_returns_only_requested_single_column(): void
+    {
+        DB::table('recipes')->insert([
+            'mealtype' => 'Dinner',
+            'name' => 'Lasagna',
+            'preptime' => 45,
+            'howmanyitfeeds' => 6,
+        ]);
+
+        $response = $this->get('/api/v1/recipes?columns[]=name');
+
+        $response->assertOk();
+        $response->assertExactJson([
+            ['name' => 'Lasagna'],
+        ]);
+    }
+
+    public function test_get_recipes_returns_only_requested_multiple_columns(): void
+    {
+        DB::table('recipes')->insert([
+            'mealtype' => 'Dinner',
+            'name' => 'Risotto',
+            'preptime' => 35,
+            'howmanyitfeeds' => 3,
+        ]);
+
+        $response = $this->get('/api/v1/recipes?columns[]=preptime&columns[]=name');
+
+        $response->assertOk();
+        $response->assertExactJson([
+            ['preptime' => 35, 'name' => 'Risotto'],
+        ]);
+    }
+
+    public function test_get_recipes_falls_back_to_all_columns_when_column_is_unrecognised(): void
+    {
+        DB::table('recipes')->insert([
+            'mealtype' => 'Dinner',
+            'name' => 'Curry',
+            'preptime' => 25,
+            'howmanyitfeeds' => 4,
+        ]);
+
+        $curry = DB::select('SELECT recipeid FROM recipes WHERE name = ?', ['Curry'])[0];
+
+        $response = $this->get('/api/v1/recipes?columns[]=nonexistent');
+
+        $response->assertOk();
+        $response->assertExactJson([
+            [
+                'recipeid' => (int) $curry->recipeid,
+                'mealtype' => 'Dinner',
+                'name' => 'Curry',
+                'preptime' => 25,
+                'howmanyitfeeds' => 4,
+            ],
+        ]);
+    }
+
+    public function test_get_recipes_combines_all_filters(): void
+    {
+        DB::table('recipes')->insert([
+            ['mealtype' => 'Breakfast', 'name' => 'Toast', 'preptime' => 5, 'howmanyitfeeds' => 1],
+            ['mealtype' => 'Breakfast', 'name' => 'Brunch Bowl', 'preptime' => 30, 'howmanyitfeeds' => 2],
+            ['mealtype' => 'Dinner', 'name' => 'Toast Dinner', 'preptime' => 5, 'howmanyitfeeds' => 1],
+        ]);
+
+        $response = $this->get('/api/v1/recipes?preptimelt=10&mealtype=Breakfast&columns[]=name&columns[]=mealtype');
+
+        $response->assertOk();
+        $response->assertExactJson([
+            ['name' => 'Toast', 'mealtype' => 'Breakfast'],
+        ]);
+    }
+
     // ===============================
     // GET /api/v1/recipes/{id}
     // ===============================
