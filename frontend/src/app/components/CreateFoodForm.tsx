@@ -11,7 +11,7 @@ export default function CreateFoodForm() {
       method: "GET",
     });
 
-    const data = (await getAllResponse.json()) as Array<{ name: string }>;
+    const data = (await getAllResponse.json()) as Array<{ name: string, globalid: number }>;
     if (!getAllResponse.ok) {
       const errorText = await getAllResponse.text();
       console.error(
