@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { API_BASE_URL, type FoodType } from "../lib/api"; // TODO: update to Recipes
+import { API_BASE_URL, type Recipe } from "../lib/api";
 
 export default function AllRecipesList() {
-  const [recipes, setRecipes] = useState<FoodType[]>([]); // TODO: update to Recipes
+  const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(false);
 
   const fetchRecipes = useCallback(async (filterPrepTime: number) => {
@@ -12,15 +12,16 @@ export default function AllRecipesList() {
     let url;
     if (filterPrepTime == 10) {
       url = `${API_BASE_URL}/v1/food-types`; //TODO update w/ wtv we use for <10 filter
-    } else if (2) {
+    } else if (filterPrepTime == 2) {
       url = `${API_BASE_URL}/v1/food-types`; //TODO update w/ wtv we use for mealtype filter
     } else {
-      url = `${API_BASE_URL}/v1/food-types`; // TODO: replace with recipes list
+      url = `${API_BASE_URL}/v1/recipes`;
     }
+
 
     try {
       const res = await fetch(url);
-      const data = (await res.json()) as FoodType[]; // TODO: update to Recipes
+      const data = (await res.json()) as Recipe[];
       setRecipes(data);
     } finally {
       setLoading(false);
@@ -43,9 +44,12 @@ export default function AllRecipesList() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {recipes.map((recipe) => (
             <div
-              key={recipe.globalid}
+              key={recipe.recipeid}
               className="cursor-pointer rounded-2xl bg-white p-4 shadow transition-shadow hover:shadow-md"
             >
+              <h2 className="text-lg font-semibold text-gray-700">
+                {recipe.name}
+              </h2>
               <h2 className="text-lg font-semibold text-gray-700">
                 {recipe.name}
               </h2>
@@ -54,6 +58,7 @@ export default function AllRecipesList() {
         </div>
       )}
 
+      <div className="mt-6 flex justify-center" style={{ gap: "20px" }}>
       <div className="mt-6 flex justify-center" style={{ gap: "20px" }}>
         <button
           type="button"
