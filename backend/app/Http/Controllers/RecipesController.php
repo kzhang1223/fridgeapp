@@ -35,8 +35,56 @@ class RecipesController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $allowedColumns = [
+            'recipeid',
+            'mealtype',
+            'name',
+            'preptime',
+            'howmanyitfeeds',
+        ];
+
+        $requestedColumns = $request->query('columns');
+
+        $selectedColumns = [];
+
+        if (empty($requestedColumns)) {
+            $selectedColumns = $allowedColumns;
+        } else {
+            foreach ($requestedColumns as $column) {
+                $lowerColumn = strtolower((string) $column);
+                if (in_array($lowerColumn, $allowedColumns, true)) {
+                    $selectedColumns[] = $lowerColumn;
+                }
+            }
+
+            if (empty($selectedColumns)) {
+                $selectedColumns = $allowedColumns;
+            }
+        }
+
+        $selectClause = implode(', ', $selectedColumns);
+
+        $wheres = [];
+        $bindings = [];
+
+        $prepTimeLessThan = $request->query('preptimelt');
+        
+        if ($prepTimeLessThan !== null) {
+            $wheres[] = 'PrepTime < ?';
+            $bindings[] = (int) $prepTimeLessThan;
+        }
+
+        $mealType = $request->query('mealtype');
+        if ($mealType !== null) {
+            $wheres[] = 'MealType = ?';
+            $bindings[] = $mealType;
+        }
+
+        $whereClause = empty($wheres) ? '' : 'WHERE ' . implode(' AND ', $wheres);
+
         $data = DB::select(
-            'SELECT RecipeID, MealType, Name, PrepTime, HowManyItFeeds FROM Recipes LIMIT 50'
+            "SELECT {$selectClause} FROM Recipes {$whereClause} LIMIT 50",
+            $bindings
         );
 
         return new JsonResponse($data);
