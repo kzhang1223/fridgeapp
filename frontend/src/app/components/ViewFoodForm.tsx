@@ -4,20 +4,101 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { API_BASE_URL } from "../lib/api";
 
-export default function ViewFoodForm() {
-  const router = useRouter();
-  const [foodTypes, setFoodTypes] = useState<string[]>([]);
-  const [storeNames, setStoreNames] = useState<string[]>([]);
+interface Food {
+  name: string;
+  dateputin: string;
+  expirationdate: string;
+  isshared: boolean;
+  quantity: number;
+  globalid: number;
+  spoiled: boolean;
+  shelfid: number;
+  containerid: number;
+}
 
-  async function loadStoreNames(): Promise<string[]> {
-    const getAllResponse = await fetch(`${API_BASE_URL}/v1/stores`, {
+export default function ViewFoodForm({ id }: { id?: string }) {
+  const router = useRouter();
+  const [foodTypes, setFoodTypes] = useState<
+    Array<{ name: string; globalid: number }>
+  >([]);
+  const [storeNames, setStoreNames] = useState<string[]>([]);
+  const [foodTypeData, setFoodTypeData] = useState<string>("");
+  const [foodData, setFoodData] = useState<Food>({
+    name: "",
+    dateputin: "",
+    expirationdate: "",
+    isshared: false,
+    quantity: 0,
+    globalid: 0,
+    spoiled: false,
+    shelfid: 0,
+    containerid: 0,
+  });
+
+  async function loadFoodTypeData(id: number): Promise<string> {
+    const getAllResponse = await fetch(
+      `${API_BASE_URL}/v1/food-types/id/` + id,
+      {
+        method: "GET",
+      },
+    );
+
+    const data = (await getAllResponse.json()) as string[];
+    if (!getAllResponse.ok) {
+      const errorText = await getAllResponse.text();
+      console.error(
+        "GET /v1/food-types/id/" + id + "failed:",
+        getAllResponse.status,
+        errorText,
+      );
+      return "";
+    } else {
+      console.log(data);
+    }
+
+    return data[0] ?? "";
+  }
+
+  async function loadFood(): Promise<Food[]> {
+    const getAllResponse = await fetch(`${API_BASE_URL}/v1/food/` + id, {
       method: "GET",
     });
 
-    const data = (await getAllResponse.json()) as Array<{ name: string }>;
+    const data = (await getAllResponse.json()) as Food[];
     if (!getAllResponse.ok) {
       const errorText = await getAllResponse.text();
-      console.error("GET /v1/stores failed:", getAllResponse.status, errorText);
+      console.error(
+        "GET /v1/food/" + id + "failed:",
+        getAllResponse.status,
+        errorText,
+      );
+      return [];
+    } else {
+      console.log(data);
+    }
+
+    return data;
+  }
+
+  async function loadStoreNames(globalid: number): Promise<string[]> {
+    const getAllResponse = await fetch(
+      `${API_BASE_URL}/v1/stores/foodtype/` + globalid,
+      {
+        method: "GET",
+      },
+    );
+
+    const data = (await getAllResponse.json()) as Array<{
+      storeid: number;
+      name: string;
+    }>;
+    if (!getAllResponse.ok) {
+      const errorText = await getAllResponse.text();
+      console.error(
+        "GET /v1/stores/foodtype" + globalid + "failed:",
+        getAllResponse.status,
+        errorText,
+      );
       return [];
     } else {
       console.log(data);
@@ -25,18 +106,23 @@ export default function ViewFoodForm() {
 
     const stores: string[] = [];
     data.forEach((store) => {
-      stores.push(store.name);
+      if (store.name) stores.push(store.name);
     });
 
     return stores;
   }
 
-  async function loadFoodTypes(): Promise<string[]> {
+  async function loadFoodTypes(): Promise<
+    Array<{ name: string; globalid: number }>
+  > {
     const getAllResponse = await fetch(`${API_BASE_URL}/v1/food-types`, {
       method: "GET",
     });
 
-    const data = (await getAllResponse.json()) as Array<{ name: string }>;
+    const data = (await getAllResponse.json()) as Array<{
+      name: string;
+      globalid: number;
+    }>;
     if (!getAllResponse.ok) {
       const errorText = await getAllResponse.text();
       console.error(
@@ -49,25 +135,42 @@ export default function ViewFoodForm() {
       console.log(data);
     }
 
-    const foods: string[] = [];
-    data.forEach((food) => {
-      foods.push(food.name);
-    });
-
-    return foods;
+    return data;
   }
 
   useEffect(() => {
     async function init() {
       const types = await loadFoodTypes();
       setFoodTypes(types);
-      const stores = await loadStoreNames();
-      setStoreNames(stores);
+      const food = await loadFood();
+      if (food.length > 0) {
+        const data = food[0];
+        setFoodData(
+          data ?? {
+            name: "",
+            dateputin: "",
+            expirationdate: "",
+            isshared: false,
+            quantity: 0,
+            globalid: 0,
+            spoiled: false,
+            shelfid: 0,
+            containerid: 0,
+          },
+        );
+        const selectedTypeName =
+          types.find((type) => type.globalid === data?.globalid)?.name ??
+          (await loadFoodTypeData(food[0]?.globalid ?? 0));
+        setFoodTypeData(selectedTypeName);
+        console.log("food type " + selectedTypeName);
+        const stores = await loadStoreNames(data?.globalid ?? 0);
+        setStoreNames(stores);
+      }
     }
     void init();
   }, []);
 
-  async function handleSave(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSaveUpdate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
 
@@ -138,25 +241,23 @@ export default function ViewFoodForm() {
       body.globalid = foodTypeData;
     }
 
-    const response = await fetch(`${API_BASE_URL}/v1/food`, {
-      method: "POST",
+    const response = await fetch(`${API_BASE_URL}/v1/food/` + id, {
+      method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
 
-    form.reset();
-
     if (!response.ok) {
       return;
     } else {
-      console.log("POST /v1/food succeeded:", response.status, body);
+      console.log("PATCH /v1/food/" + id + "succeeded:", response.status, body);
       return;
     }
   }
 
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-      <form onSubmit={handleSave} className="flex flex-col gap-4">
+      <form onSubmit={handleSaveUpdate} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <span className="mb-1 text-gray-700">Name</span>
           <label htmlFor="rename-food-type-id" className="sr-only">
@@ -166,6 +267,10 @@ export default function ViewFoodForm() {
             id="create-food-name"
             type="text"
             name="name"
+            value={foodData.name}
+            onChange={(e) =>
+              setFoodData((prev) => ({ ...prev, name: e.target.value }))
+            }
             placeholder="Name for your food"
             className="rounded-lg border border-gray-300 px-4 py-2 text-sm focus:ring-2 focus:ring-blue-400 focus:outline-none"
           />
@@ -179,6 +284,10 @@ export default function ViewFoodForm() {
             id="date-put-in"
             type="date"
             name="datePutIn"
+            value={foodData.dateputin}
+            onChange={(e) =>
+              setFoodData((prev) => ({ ...prev, dateputin: e.target.value }))
+            }
             className="rounded-lg border border-gray-300 px-4 py-2 text-sm focus:ring-2 focus:ring-blue-400 focus:outline-none"
           />
         </div>
@@ -191,11 +300,18 @@ export default function ViewFoodForm() {
             id="expiration-date"
             type="date"
             name="expirationDate"
+            value={foodData.expirationdate}
+            onChange={(e) =>
+              setFoodData((prev) => ({
+                ...prev,
+                expirationdate: e.target.value,
+              }))
+            }
             className="rounded-lg border border-gray-300 px-4 py-2 text-sm focus:ring-2 focus:ring-blue-400 focus:outline-none"
           />
         </div>
         <div className="flex flex-row items-center gap-8">
-          <div className="flex min-h-[42px] flex-row items-center gap-2">
+          <div className="flex min-h-10.5 flex-row items-center gap-2">
             <label
               htmlFor="is-shared"
               className="cursor-pointer text-gray-700 select-none"
@@ -206,10 +322,14 @@ export default function ViewFoodForm() {
               id="is-shared"
               type="checkbox"
               name="is-shared"
+              checked={foodData.isshared}
+              onChange={(e) =>
+                setFoodData((prev) => ({ ...prev, isshared: e.target.checked }))
+              }
               className="h-5 w-5 rounded border border-gray-300 focus:ring-2 focus:ring-blue-400 focus:outline-none"
             />
           </div>
-          <div className="flex min-h-[42px] flex-row items-center gap-2">
+          <div className="flex min-h-10.5 flex-row items-center gap-2">
             <label
               htmlFor="quantity"
               className="cursor-pointer text-gray-700 select-none"
@@ -220,6 +340,13 @@ export default function ViewFoodForm() {
               id="quantity"
               type="number"
               name="quantity"
+              value={foodData.quantity}
+              onChange={(e) =>
+                setFoodData((prev) => ({
+                  ...prev,
+                  quantity: Number(e.target.value),
+                }))
+              }
               className="rounded-lg border border-gray-300 px-4 py-2 text-sm focus:ring-2 focus:ring-blue-400 focus:outline-none"
             />
           </div>
@@ -228,11 +355,13 @@ export default function ViewFoodForm() {
           <span className="mb-1 text-gray-700">Food Type</span>
           <select
             name="foodType"
+            value={foodTypeData}
+            onChange={(e) => setFoodTypeData(e.target.value)}
             className="rounded-lg border border-gray-300 px-4 py-2 text-sm focus:ring-2 focus:ring-blue-400 focus:outline-none"
           >
-            {foodTypes.map((name) => (
-              <option key={name} value={name}>
-                {name}
+            {foodTypes.map((type) => (
+              <option key={type.globalid} value={type.name}>
+                {type.name}
               </option>
             ))}
           </select>
@@ -261,7 +390,7 @@ export default function ViewFoodForm() {
           onClick={() => router.push(`/view-food/stores`)}
           className="mt-4 w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-left text-sm font-medium text-gray-800 transition-colors hover:bg-blue-50 hover:text-blue-700 focus:ring-2 focus:ring-blue-400 focus:outline-none"
         >
-          View More Details
+          View All Stores
         </button>
       </div>
     </div>
