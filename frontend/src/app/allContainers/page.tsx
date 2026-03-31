@@ -1,5 +1,6 @@
 import AllContainersList from "../components/AllContainersList";
-import BackButtonToFridge from "../components/BackButtonToFridge";
+
+import BackButton from "../components/BackButton";
 import AddContainerButton from "../components/addContainerButton";
 
 export default function HomePage() {
@@ -16,8 +17,9 @@ export default function HomePage() {
         <div className="flex justify-center mt-6"> 
             <AddContainerButton /> 
         </div>
-        <BackButtonToFridge/>
+        <BackButton/>
         
+
       </div>
     </main>
   );

@@ -1,6 +1,8 @@
 import AllRecipesList from "../components/AllRecipesList";
-import BackButtonToFridge from "../components/BackButtonToFridge";
+
+import BackButton from "../components/BackButton";
 import ToRecipeTableButton from "../components/ToRecipeTableButton";
+
 
 export default function HomePage() {
   return (
@@ -15,10 +17,12 @@ export default function HomePage() {
           <AllRecipesList/>
           </p>
         </section>
+
         <div className="mt-6 flex justify-center" style={{ gap: "20px" }}>
-        <BackButtonToFridge/>
+        <BackButton/>
         <ToRecipeTableButton/>
         </div>
+
       </div>
     </main>
 
