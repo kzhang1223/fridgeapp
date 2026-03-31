@@ -5,6 +5,7 @@ DROP TABLE IF EXISTS SellFood CASCADE;
 DROP TABLE IF EXISTS Shelf CASCADE;
 DROP TABLE IF EXISTS Freezer CASCADE;
 DROP TABLE IF EXISTS Fridge CASCADE;
+DROP TABLE IF EXISTS FridgeGroup CASCADE;
 DROP TABLE IF EXISTS Container CASCADE;
 DROP TABLE IF EXISTS Food1 CASCADE;
 DROP TABLE IF EXISTS Recipes CASCADE;
@@ -68,6 +69,13 @@ CREATE TABLE Fridge (
     ContainerID INTEGER PRIMARY KEY,
     LastDateWaterFilterSwapped DATE,
     FOREIGN KEY (ContainerID) REFERENCES Container(ContainerID) ON DELETE CASCADE ON UPDATE CASCADE
+);
+CREATE TABLE FridgeGroup (
+    FridgeID INTEGER NOT NULL,
+    FreezerID INTEGER,
+    PRIMARY KEY (FridgeID),
+    FOREIGN KEY (FridgeID) REFERENCES Fridge(ContainerID),
+    FOREIGN KEY (FreezerID) REFERENCES Freezer(ContainerID)
 );
 CREATE TABLE Shelf (
     ShelfID INTEGER,
@@ -271,15 +279,19 @@ VALUES (
 INSERT INTO Freezer (ContainerID)
 VALUES (6),
     (7),
-    (8),
-    (9),
-    (10);
+    (8);
 INSERT INTO Fridge (ContainerID, LastDateWaterFilterSwapped)
 VALUES (1, '2025-06-01'),
     (2, '2024-12-01'),
     (3, '2025-09-15'),
     (4, '2025-03-01'),
     (5, '2024-06-01');
+INSERT INTO FridgeGroup (FridgeID, FreezerID)
+VALUES (1,NULL),
+    (2,6),
+    (3,7),
+    (4,NULL),
+    (5,8);
 INSERT INTO SellFood (StoreID, GlobalID, price)
 VALUES (1, 1, 4.99),
     (1, 2, 5.49),
@@ -349,10 +361,14 @@ INSERT INTO Shelf (
 VALUES (1, 1, 30, '2026-02-01', true),
     (2, 1, 25, '2026-01-15', false),
     (3, 1, 20, '2026-01-15', false),
-    (1, 2, 30, '2025-12-01', false),
-    (1, 6, 40, '2026-01-20', true),
-    (2, 6, 35, '2026-01-20', false),
-    (1, 7, 50, '2025-11-01', false);
+    (4, 2, 30, '2025-12-01', false),
+    (5, 2, 40, '2026-01-20', true),
+    (6, 3, 35, '2026-01-20', false),
+    (7, 4, 50, '2025-11-01', false),
+    (8, 4, 20, '2025-11-01', false),
+    (9, 6, 20, '2025-11-01', false),
+    (10, 7, 20, '2025-11-01', false),
+    (11, 8, 20, '2025-11-01', false);
 INSERT INTO Food2 (
         ExpirationDate,
         IsShared,
@@ -399,7 +415,7 @@ VALUES (
         'Chicken Breast',
         2,
         3,
-        1,
+        4,
         2,
         '2025-11-20'
     ),
@@ -410,7 +426,7 @@ VALUES (
         3,
         6,
         1,
-        6,
+        1,
         '2026-02-10'
     ),
     (
@@ -420,7 +436,7 @@ VALUES (
         2,
         7,
         2,
-        6,
+        1,
         '2026-01-05'
     ),
     (
@@ -500,7 +516,11 @@ INSERT INTO OwnsShelf (ShelfID, ContainerID, UserID)
 VALUES (1, 1, 1),
     (2, 1, 1),
     (3, 1, 2),
-    (1, 2, 3),
-    (1, 6, 4),
-    (2, 6, 5),
-    (1, 7, 4);
+    (4, 2, 3),
+    (5, 2, 4),
+    (6, 3, 5),
+    (7, 4, 4),
+    (8, 4, 2),
+    (9, 6, 2),
+    (10, 7, 2),
+    (11, 8, 2);

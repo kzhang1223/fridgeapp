@@ -131,6 +131,28 @@ class FreezerController extends Controller
         return new JsonResponse($data);
     }
 
+    /**
+     * Get all shelves belonging to a specific freezer.
+     *
+     * @param  int  $id  The freezer's ContainerID
+     * @return JsonResponse Array of objects with FreezerID and shelfid
+     */
+    public function getShelves(int $id): JsonResponse
+    {
+        $data = DB::select(
+            'SELECT fz.ContainerID as FreezerID, o.shelfid
+            FROM ownsshelf o, freezer fz
+            WHERE o.containerid = fz.ContainerID
+            AND fz.ContainerID = ?',
+            [$id]
+        );
+
+        if (count($data) === 0) {
+            return new JsonResponse(['error' => 'No shelves found for freezer'], 404);
+        }
+
+        return new JsonResponse($data);
+    }
 
      /**
       * helper functions below
