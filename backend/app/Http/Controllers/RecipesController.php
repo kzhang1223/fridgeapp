@@ -13,8 +13,16 @@ class RecipesController extends Controller
      *
      * Happy path: when recipes exist, returns HTTP 200 with a JsonResponse whose body is an array of recipe objects.
      * Each object includes recipeid, mealtype, name, preptime, and howmanyitfeeds.
+     * 
+     * Supported optional query parameters:
+     * - preptimelt: returns only rows where PrepTime is less than the provided value.
+     * - mealtype: returns only rows where MealType equals the provided value.
+     * - columns[]: selects only requested columns (allowed: recipeid, mealtype, name, preptime, howmanyitfeeds).
      *
      * Empty table: when no recipes exist, returns HTTP 200 with a JsonResponse whose body is an empty array [].
+     * 
+     * If no columns[] values are provided, all recipe columns are returned.
+     * Query parameters can be combined in the same request.
      *
      * No query parameters are supported; any extra query parameters on the request are ignored.
      *
@@ -22,6 +30,8 @@ class RecipesController extends Controller
      * @return JsonResponse An array of recipe objects (max 50)
      * @example [{"recipeid":1,"mealtype":"Dinner","name":"Pasta","preptime":30,"howmanyitfeeds":4}]
      * @example GET /api/v1/recipes
+     * @example GET /api/v1/recipes?preptimelt=10&mealtype=Breakfast
+     * @example GET /api/v1/recipes?columns[]=preptime&columns[]=name
      */
     public function index(Request $request): JsonResponse
     {
