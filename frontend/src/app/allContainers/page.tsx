@@ -1,5 +1,7 @@
 import AllContainersList from "../components/AllContainersList";
+
 import BackButton from "../components/BackButton";
+import AddContainerButton from "../components/addContainerButton";
 
 export default function HomePage() {
   return (
@@ -9,11 +11,15 @@ export default function HomePage() {
         </header>
 
         <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-          <p>
-            <AllContainersList/>
-          </p>
+        <AllContainersList/>
         </section>
+        
+        <div className="flex justify-center mt-6"> 
+            <AddContainerButton /> 
+        </div>
         <BackButton/>
+        
+
       </div>
     </main>
   );
