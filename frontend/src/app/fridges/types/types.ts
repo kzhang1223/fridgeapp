@@ -1,7 +1,7 @@
 export interface FridgeItem {
+  foodid: number;
   name: string;
-  qty: number;
-  exp: string;
+  quantity: number;
 }
 
 export interface Shelf {
@@ -11,7 +11,11 @@ export interface Shelf {
 }
 
 export interface NewItemFormData {
+  foodid: number;
   name: string;
-  qty: number;
-  exp: string;
+  dateputin: string;
+  expirationDate: string;
+  isshared: boolean;
+  quantity: number;
+  foodType: string;
 }

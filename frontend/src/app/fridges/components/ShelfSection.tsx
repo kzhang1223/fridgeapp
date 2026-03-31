@@ -10,7 +10,6 @@ interface ShelfSectionProps {
   type: Shelf["type"];
   shelves: Shelf[];
   onAddShelf: (type: Shelf["type"]) => void;
-  onAddItem: (id: number) => void;
 }
 
 export function ShelfSection({
@@ -18,7 +17,6 @@ export function ShelfSection({
   type,
   shelves,
   onAddShelf,
-  onAddItem,
 }: ShelfSectionProps) {
   const filteredShelves = shelves.filter((shelf) => shelf.type === type);
 
@@ -29,7 +27,7 @@ export function ShelfSection({
       </h2>
       <div className="space-y-4">
         {filteredShelves.map((shelf) => (
-          <ShelfCard key={shelf.id} shelf={shelf} onAddItem={onAddItem} />
+          <ShelfCard key={shelf.id} shelf={shelf} />
         ))}
         <button
           onClick={() => onAddShelf(type)}
