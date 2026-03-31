@@ -36,7 +36,7 @@ class FoodTypeController extends Controller
     function getAll(): JsonResponse
     {
         $data = DB::select(
-            'SELECT name
+            'SELECT name, globalid
                 FROM foodType'
         );
 
