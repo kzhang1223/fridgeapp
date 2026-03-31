@@ -134,22 +134,71 @@ class FridgeController extends Controller
         return new JsonResponse($data);
     }
 
+    /**
+     * Get the freezer associated with a specific fridge (if any).
+     *
+     * @param  int  $id  The fridge's ContainerID
+     * @return JsonResponse Object with FreezerID
+     */
+    public function getFreezer(int $id): JsonResponse
+    {
+        $data = DB::select(
+            'SELECT fz.ContainerID as FreezerID
+            FROM FridgeGroup fg,
+                Fridge fd,
+                Freezer fz
+            WHERE fg.FridgeID = fd.ContainerID
+                AND fg.FreezerID = fz.ContainerID
+                AND fd.ContainerID = ?',
+            [$id]
+        );
 
-     /**
-      * helper functions below
-      */
+        if (count($data) === 0) {
+            return new JsonResponse(['error' => 'No freezer found for fridge'], 404);
+        }
 
-     private function checkID(int $id): JsonResponse | bool {
-        if (!DB::table('container')
-                ->where('containerid', '=', $id)
-                ->exists()) {
-                    return new JsonResponse(["error" => "ContainerID doesn't exist in Container"], 404);
-                } else {
-                    return true;
-                }
-     }
+        return new JsonResponse($data);
+    }
 
-     private function checkIfFridgeAlreadyUsingContainerID(int $id): JsonResponse | bool {
+    /**
+     * Get all shelves belonging to a specific fridge.
+     *
+     * @param  int  $id  The fridge's ContainerID
+     * @return JsonResponse Array of objects with FridgeID and shelfid
+     */
+    public function getShelves(int $id): JsonResponse
+    {
+        $data = DB::select(
+            'SELECT fd.ContainerID as FridgeID, o.shelfid
+            FROM ownsshelf o, fridge fd
+            WHERE o.containerid = fd.ContainerID
+            AND fd.ContainerID = ?',
+            [$id]
+        );
+
+        if (count($data) === 0) {
+            return new JsonResponse(['error' => 'No shelves found for fridge'], 404);
+        }
+
+        return new JsonResponse($data);
+    }
+
+    /**
+     * helper functions below
+     */
+    private function checkID(int $id): JsonResponse|bool
+    {
+        if (! DB::table('container')
+            ->where('containerid', '=', $id)
+            ->exists()) {
+            return new JsonResponse(['error' => "ContainerID doesn't exist in Container"], 404);
+        } else {
+            return true;
+        }
+    }
+
+    private function checkIfFridgeAlreadyUsingContainerID(int $id): JsonResponse|bool
+    {
         if (DB::table('fridge')
         ->where('containerid', '=', $id)
         ->exists()) {
