@@ -51,7 +51,7 @@ export default function StorePage() {
           All Stores
         </h1>
         <p className="mt-2 text-sm text-gray-600">
-          View location details and hours for available stores.
+          View location details and hours for all stores.
         </p>
 
         {
