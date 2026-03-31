@@ -7,6 +7,21 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 class FoodController extends Controller
 {
+    public function getFoodOnShelf(int $shelfid): JsonResponse
+    {
+        $data = DB::select(
+            'SELECT DISTINCT f2.name, f2.foodid, f2.quantity
+                FROM Food2 f2 WHERE f2.shelfid = ?',
+            [$shelfid]
+        );
+
+        if (count($data) <= 0) {
+            return new JsonResponse([]);
+        }
+
+        return new JsonResponse($data);
+    }
+
     /** Get food1 and food2 from expiration date
      * 
      * If no food is found, return No food found
@@ -27,7 +42,7 @@ class FoodController extends Controller
 
         return new JsonResponse($data);
     }
-
+    
     /** Get food1 and food2 from foodid
      * 
      * If no food is found, return with 404 
@@ -63,7 +78,8 @@ class FoodController extends Controller
         $shelfid = $request->input('shelfid');
         $containerid = $request->input('containerid');
         $dateputin = $request->input('dateputin');
-
+        $foodid = 0;
+        
         try {
             if ($expirationdate) {
                 $foodonequery = DB::select(
@@ -84,18 +100,23 @@ class FoodController extends Controller
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)', 
                     [$expirationdate, $isshared, $name, $quantity, $globalid, $shelfid, $containerid, $dateputin]
                 );
+                $foodid = (int) DB::getPdo()->lastInsertId();
             } else {
                 DB::insert(
                     'INSERT INTO food2 (isshared, name, quantity, globalid, shelfid, containerid, dateputin) 
                     VALUES (?, ?, ?, ?, ?, ?, ?)', 
                     [$isshared, $name, $quantity, $globalid, $shelfid, $containerid, $dateputin]
                 );
+                $foodid = (int) DB::getPdo()->lastInsertId();
             }
            
         } catch (\Exception $e) {
             return new JsonResponse(['error' => $e->getMessage()]);
         }
-        return new JsonResponse(['message' => 'Successfully created food']);
+        return new JsonResponse([
+            'message' => 'Successfully created food',
+            'foodid' => $foodid,
+        ]);
     }
 
     /** Updates food based on given request and foodid
