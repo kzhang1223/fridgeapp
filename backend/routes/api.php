@@ -39,6 +39,8 @@ Route::prefix('v1')->group(
 Route::prefix('v1')->group(
     function () {
         Route::get('/users', [UsersController::class, 'index']);
+        
+        Route::get('/users/filter', [UsersController::class, 'FilterUsers']);
         Route::get('/users/{id}', [UsersController::class, 'show']);
         Route::post('/users', [UsersController::class, 'store']);
         Route::patch('/users/{id}', [UsersController::class, 'update']);

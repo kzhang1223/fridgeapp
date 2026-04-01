@@ -117,6 +117,56 @@ class UsersController extends Controller
         return new JsonResponse($data);
     }
 
+    /** 
+     * Get user(s) from database based off filter inputs
+     * 
+     * If no user is found, return a 404 response with the error message "User not found".
+     * If id is in an invalid format Laravel will throw 500 error.
+     * Else return a 200 response with the user data.
+     * 
+     * @param Request $request An HTTP request
+     * @return JsonResponse A JSON object of user's data 
+     * @example `{"filters": [{"attribute": "username","operator": "=","value": "alice"},{"attribute": "username","operator": "=","value": "bob","logic": "OR"}]}`
+     * 
+     * @example GET /api/v1/users/filter
+     */
+    public function FilterUsers(Request $request): JsonResponse
+    {
+        $filters = $request->input('filters', []);
+        if (sizeof($filters) == 0) {
+            return new JsonResponse(["error" => "no filters selected"], 404);
+        }
+        $query = DB::table('users');
+        $num = 0;
+        foreach ($filters as $filter) {//Attribute: USERID value: 1 logic: AND/OR operator: =
+            $operator = $filter['operator'];
+            $attribute = $filter['attribute'];
+            $value = $filter['value'];
+            $logic = $filter['logic'] ?? 'AND';
+
+            if ($num == 0) {
+                $query->where($attribute, $operator, $value);
+            } else {
+                if ($logic == 'AND') {
+                    $query->where($attribute, $operator, $value);
+                } else if ($logic == 'OR'){
+                    $query->orWhere($attribute, $operator, $value);
+                } else {
+                    return new JsonResponse(["error" => "logic isn't found"], 404);
+                }
+            }   
+            $num++;
+        }
+
+        $result = $query->get();
+
+        if (count($result) < 1) {
+            return new JsonResponse(["error" => "User(s) not found"], 404);
+        }
+
+        return new JsonResponse($result);
+    }
+
 
     /**
      * Add a user to the database.
