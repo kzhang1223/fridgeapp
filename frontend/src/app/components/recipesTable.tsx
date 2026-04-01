@@ -12,7 +12,7 @@ export default function FoodTypeTable() {
       ["mealtype", true],
       ["name", true],
       ["preptime", true],
-      ["feeds", true],
+      ["howmanyitfeeds", true],
     ]),
   );
 
@@ -64,7 +64,7 @@ export default function FoodTypeTable() {
             newMap.set("mealtype", true);
             newMap.set("name", true);
             newMap.set("preptime", true);
-            newMap.set("feeds", true);
+            newMap.set("howmanyitfeeds", true);
             setButtonMap(newMap);
           }}
           disabled={loading}
@@ -125,10 +125,10 @@ export default function FoodTypeTable() {
           type="button"
           onClick={() => {
             const newMap = new Map(buttonMap);
-            newMap.set("feeds", !buttonMap.get("feeds"));
+            newMap.set("howmanyitfeeds", !buttonMap.get("howmanyitfeeds"));
             setButtonMap(newMap);
           }}
-          className={getButtonClass("feeds")}
+          className={getButtonClass("howmanyitfeeds")}
         >
           HowManyItFeeds
         </button>
@@ -149,7 +149,7 @@ export default function FoodTypeTable() {
             {buttonMap.get("preptime") && (
               <th className="px-4 py-3 text-left">Prep Time</th>
             )}
-            {buttonMap.get("feeds") && (
+            {buttonMap.get("howmanyitfeeds") && (
               <th className="px-4 py-3 text-left">Feeds</th>
             )}
           </tr>
@@ -175,7 +175,7 @@ export default function FoodTypeTable() {
               {buttonMap.get("preptime") && (
                 <td className="px-4 py-3">{ft.preptime ?? "-"}</td>
               )}
-              {buttonMap.get("feeds") && (
+              {buttonMap.get("howmanyitfeeds") && (
                 <td className="px-4 py-3">{ft.howmanyitfeeds ?? "-"}</td>
               )}
             </tr>
