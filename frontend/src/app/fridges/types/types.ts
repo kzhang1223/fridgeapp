@@ -19,3 +19,16 @@ export interface NewItemFormData {
   quantity: number;
   foodType: string;
 }
+
+export interface Food {
+foodid: number;
+  name: string;
+  dateputin: string;
+  expirationdate: string;
+  isshared: boolean;
+  quantity: number;
+  globalid: string;
+  containerid: number;
+  shelfid: number;
+  spoiled: boolean;
+}

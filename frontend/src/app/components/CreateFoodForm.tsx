@@ -63,8 +63,13 @@ export default function CreateFoodForm() {
       .value;
     const foodType = (form.elements.namedItem("foodType") as HTMLSelectElement)
       .value;
-    if (name == "" || datePutIn == "" || foodType == "blank") {
-      window.confirm("Missing Name, Date Put In or Food Type");
+    if (
+      name == "" ||
+      datePutIn == "" ||
+      foodType == "blank" ||
+      expirationDate == ""
+    ) {
+      window.confirm("Missing Name, Date Put In, Food Type or Expiration Date");
       return;
     }
 
