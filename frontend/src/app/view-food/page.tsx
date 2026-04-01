@@ -1,4 +1,4 @@
-import BackButton from "../components/BackToFridgeButton";
+import BackButton from "../components/BackButton";
 import DeleteButton from "../components/DeleteButton";
 import ViewFoodForm from "../components/ViewFoodForm";
 
@@ -10,7 +10,7 @@ export default function ViewFoodPage({ id }: { id?: string }) {
           View Food
         </h1>
         <ViewFoodForm id={id} />
-        <div className="mt-4 flex justify-center">
+        <div className="mt-4 flex justify-center gap-6">
           <BackButton />
           <DeleteButton id={id} />
         </div>

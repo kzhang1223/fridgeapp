@@ -1,4 +1,4 @@
-import BackButton from "../components/BackButtonToFridge";
+import BackButton from "../components/BackButton";
 import PromotionsList from "../components/PromotionsList";
 
 export default function PromotionsPage() {

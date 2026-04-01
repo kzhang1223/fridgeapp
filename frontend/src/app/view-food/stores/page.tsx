@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import BackButton from "../../components/BackToFridgeButton";
+import BackButton from "../../components/BackButton";
 import { API_BASE_URL } from "../../lib/api";
 
 interface Store {

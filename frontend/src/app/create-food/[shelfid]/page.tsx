@@ -1,4 +1,4 @@
-import BackButton from "../../components/BackToFridgeButton";
+import BackButton from "../../components/BackButton";
 import CreateFoodForm from "../../components/CreateFoodForm";
 
 export default function CreateFoodPage() {
