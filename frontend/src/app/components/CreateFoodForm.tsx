@@ -63,6 +63,7 @@ export default function CreateFoodForm() {
       .value;
     const foodType = (form.elements.namedItem("foodType") as HTMLSelectElement)
       .value;
+
     if (
       name == "" ||
       datePutIn == "" ||

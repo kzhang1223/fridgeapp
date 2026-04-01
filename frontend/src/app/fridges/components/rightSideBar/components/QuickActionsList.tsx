@@ -1,17 +1,16 @@
 "use client";
 
 import { ChefHat, CircleDollarSign } from "lucide-react";
+
 import { useRouter } from "next/navigation";
 
 export function QuickActionsList() {
   const router = useRouter();
-
   return (
     <div className="flex w-full flex-col items-center gap-4 md:items-start">
       <h2 className="mb-2 w-full text-center text-lg font-semibold text-gray-800 md:text-left">
         Quick Actions
       </h2>
-
       <button
         onClick={() => {
           router.push("/recipesPage");
@@ -21,7 +20,6 @@ export function QuickActionsList() {
         <ChefHat size={24} />
         <span>Recipes</span>
       </button>
-
       <button
         onClick={() => {
           router.push("/promotions");

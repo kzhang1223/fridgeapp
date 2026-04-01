@@ -136,4 +136,3 @@ Route::prefix('v1')->group(
         Route::delete('/food-promotions/{id}', [FoodPromotionsController::class, 'destroy']);
     }
 );
-

@@ -10,7 +10,6 @@ import { useRouter } from "next/navigation";
  */
 export function SharedWithUsersList() {
   const router = useRouter();
-
   return (
     <div>
       <h2 className="mb-4 text-lg font-semibold text-gray-800">Shared With</h2>
@@ -27,7 +26,6 @@ export function SharedWithUsersList() {
           </div>
           <span className="font-medium text-gray-700">Bob</span>
         </div>
-
         <button
           onClick={() => {
             router.push("/add-user");
