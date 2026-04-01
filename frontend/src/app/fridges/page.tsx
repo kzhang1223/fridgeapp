@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { API_BASE_URL } from "../lib/api";
 import { LeftSideBar } from "./components/leftSideBar/LeftSideBar";
 import { RightSideBar } from "./components/rightSideBar/RightSideBar";
 import { ShelfSection } from "./components/ShelfSection";
@@ -7,6 +9,110 @@ import { useFridgeState } from "./hooks/useFridgeState";
 
 export default function FridgeViewPage() {
   const { shelves, addShelf } = useFridgeState();
+  const [foodTypes, setFoodTypes] = useState<
+    Array<{ name: string; globalid: number }>
+  >([]);
+  const [counting, setCounting] = useState(false);
+  const [containerid, setContainerID] = useState(0);
+  const [foodTypeCount, setFoodTypeCount] = useState(0);
+
+  async function loadContainerID(): Promise<number> {
+    const shelfid = shelves.at(0)?.id ?? 0;
+    if (shelfid === 0) {
+      return 0;
+    }
+
+    const getResponse = await fetch(`${API_BASE_URL}/v1/shelf/` + shelfid, {
+      method: "GET",
+    });
+
+    const data = (await getResponse.json()) as Array<{
+      shelfid: number;
+      containerid: number;
+    }>;
+    if (!getResponse.ok) {
+      const errorText = await getResponse.text();
+      console.error(
+        "GET /v1/shelf/" + shelfid + " failed:",
+        getResponse.status,
+        errorText,
+      );
+      return 0;
+    }
+
+    return data[0]?.containerid ?? 0;
+  }
+
+  async function loadFoodTypes(): Promise<
+    Array<{ name: string; globalid: number }>
+  > {
+    const getAllResponse = await fetch(`${API_BASE_URL}/v1/food-types`, {
+      method: "GET",
+    });
+
+    const data = (await getAllResponse.json()) as Array<{
+      name: string;
+      globalid: number;
+    }>;
+    if (!getAllResponse.ok) {
+      const errorText = await getAllResponse.text();
+      console.error(
+        "GET /v1/food-types failed:",
+        getAllResponse.status,
+        errorText,
+      );
+      return [];
+    }
+
+    return data;
+  }
+
+  useEffect(() => {
+    async function init() {
+      try {
+        const containerIDData = await loadContainerID();
+        setContainerID(containerIDData);
+        const types = await loadFoodTypes();
+        setFoodTypes(types);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    void init();
+  }, [shelves]);
+
+  async function handleCount(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const globalId = (form.elements.namedItem("foodType") as HTMLSelectElement)
+      .value;
+
+    if (globalId === "blank" || containerid === 0) {
+      return;
+    }
+
+    setCounting(true);
+    try {
+      const getResponse = await fetch(
+        `${API_BASE_URL}/v1/food/container/${containerid}/${globalId}`,
+        { method: "GET" },
+      );
+
+      const data = (await getResponse.json()) as Array<{ count?: number }>;
+      if (!getResponse.ok) {
+        const errorText = await getResponse.text();
+        console.error(
+          "GET /v1/food/container/" + containerid + "/" + globalId + " failed:",
+          getResponse.status,
+          errorText,
+        );
+      } else {
+        setFoodTypeCount(data[0]?.count ?? 0);
+      }
+    } finally {
+      setCounting(false);
+    }
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-gray-50 md:flex-row">
@@ -14,6 +120,41 @@ export default function FridgeViewPage() {
       <main className="flex w-full flex-1 flex-col items-center p-6 md:w-3/5 md:p-10">
         <div className="w-full max-w-2xl">
           <h1 className="mb-6 text-2xl font-bold text-gray-800">My Fridge</h1>
+          <form
+            onSubmit={handleCount}
+            className="mb-6 rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+          >
+            <div className="flex flex-col gap-1">
+              <span className="text-sm font-semibold text-gray-700">
+                Food Type
+              </span>
+              <select
+                name="foodType"
+                className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm focus:ring-2 focus:ring-blue-400 focus:outline-none"
+              >
+                <option key="blank" value="blank">
+                  Choose a Food Type
+                </option>
+                {foodTypes.map((type) => (
+                  <option key={type.globalid} value={type.globalid}>
+                    {type.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <button
+                type="submit"
+                disabled={counting}
+                className="rounded-lg bg-blue-500 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {counting ? "Counting..." : "Count"}
+              </button>
+              <div className="rounded-full bg-blue-100 px-3 py-1 text-sm font-semibold text-blue-700">
+                Count: {foodTypeCount}
+              </div>
+            </div>
+          </form>
           <div className="flex flex-col gap-6 rounded-4xl border-8 border-gray-300 bg-gray-100 p-4 shadow-xl md:p-6">
             <ShelfSection
               title="Fridge"
