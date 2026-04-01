@@ -287,11 +287,11 @@ VALUES (1, '2025-06-01'),
     (4, '2025-03-01'),
     (5, '2024-06-01');
 INSERT INTO FridgeGroup (FridgeID, FreezerID)
-VALUES (1,NULL),
-    (2,6),
-    (3,7),
-    (4,NULL),
-    (5,8);
+VALUES (1, NULL),
+    (2, 6),
+    (3, 7),
+    (4, NULL),
+    (5, 8);
 INSERT INTO SellFood (StoreID, GlobalID, price)
 VALUES (1, 1, 4.99),
     (1, 2, 5.49),

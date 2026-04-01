@@ -1,10 +1,13 @@
 "use client";
 
+import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { API_BASE_URL } from "../lib/api";
 
 export default function CreateFoodForm() {
   const [foodTypes, setFoodTypes] = useState<string[]>([]);
+  const params = useParams();
+  const { shelfid } = params;
   const [loading, setLoading] = useState<boolean>(false);
 
   async function loadFoodTypes(): Promise<string[]> {
@@ -12,7 +15,10 @@ export default function CreateFoodForm() {
       method: "GET",
     });
 
-    const data = (await getAllResponse.json()) as Array<{ name: string, globalid: number }>;
+    const data = (await getAllResponse.json()) as Array<{
+      name: string;
+      globalid: number;
+    }>;
     if (!getAllResponse.ok) {
       const errorText = await getAllResponse.text();
       console.error(
@@ -57,8 +63,14 @@ export default function CreateFoodForm() {
       .value;
     const foodType = (form.elements.namedItem("foodType") as HTMLSelectElement)
       .value;
-    if (name == "" || datePutIn == "" || foodType == "blank") {
-      window.confirm("Missing Name, Date Put In or Food Type");
+
+    if (
+      name == "" ||
+      datePutIn == "" ||
+      foodType == "blank" ||
+      expirationDate == ""
+    ) {
+      window.confirm("Missing Name, Date Put In, Food Type or Expiration Date");
       return;
     }
 
@@ -70,7 +82,7 @@ export default function CreateFoodForm() {
       name: name,
       quantity: null,
       globalid: 1,
-      shelfid: 1,
+      shelfid: Number(shelfid),
       containerid: 1,
       dateputin: datePutIn,
     };

@@ -1,26 +1,12 @@
 "use client";
 
-import { AddItemDialog } from "./components/AddItemDialog";
 import { LeftSideBar } from "./components/leftSideBar/LeftSideBar";
 import { RightSideBar } from "./components/rightSideBar/RightSideBar";
 import { ShelfSection } from "./components/ShelfSection";
-import { useAddItemDialog } from "./hooks/useAddItemDialog";
 import { useFridgeState } from "./hooks/useFridgeState";
 
 export default function FridgeViewPage() {
-  const { shelves, addShelf, addItemToShelf } = useFridgeState();
-  const dialog = useAddItemDialog();
-
-  const handleConfirmAddItem = () => {
-    if (dialog.activeShelfId === null || !dialog.formData.name.trim()) return;
-
-    addItemToShelf(dialog.activeShelfId, {
-      name: dialog.formData.name.trim(),
-      qty: dialog.formData.qty,
-      exp: dialog.formData.exp,
-    });
-    dialog.close();
-  };
+  const { shelves, addShelf } = useFridgeState();
 
   return (
     <div className="flex min-h-screen flex-col bg-gray-50 md:flex-row">
@@ -34,7 +20,6 @@ export default function FridgeViewPage() {
               type="fridge"
               shelves={shelves}
               onAddShelf={addShelf}
-              onAddItem={dialog.open}
             />
             <div className="h-4 w-full rounded-full bg-gray-300 shadow-inner" />
             <ShelfSection
@@ -42,20 +27,11 @@ export default function FridgeViewPage() {
               type="freezer"
               shelves={shelves}
               onAddShelf={addShelf}
-              onAddItem={dialog.open}
             />
           </div>
         </div>
       </main>
       <RightSideBar />
-      {dialog.isOpen && (
-        <AddItemDialog
-          formData={dialog.formData}
-          onFieldChange={dialog.updateField}
-          onConfirm={handleConfirmAddItem}
-          onCancel={dialog.close}
-        />
-      )}
     </div>
   );
 }

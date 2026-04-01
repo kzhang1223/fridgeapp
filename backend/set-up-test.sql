@@ -40,8 +40,6 @@ CREATE TABLE FoodPromotions (
     Discount VARCHAR NOT NULL,
     StartDate DATE NOT NULL,
     EndDate DATE NOT NULL,
-    Name VARCHAR NOT NULL,
-    Address VARCHAR NOT NULL,
     StoreID INTEGER NOT NULL,
     GlobalID INTEGER NOT NULL,
     PRIMARY KEY (ID),

@@ -15,5 +15,5 @@ export function addItemToShelf(
 }
 
 export function createNewItemFormData(): NewItemFormData {
-  return { name: "", qty: 1, exp: "" };
+  return { name: "", dateputin: "", expirationDate: "", isshared: false, quantity: 1, foodType: "" };
 }

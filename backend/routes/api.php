@@ -28,6 +28,7 @@ Route::prefix('v1')->group(
     function () {
         Route::post('/food-types', [FoodTypeController::class, 'store']);
         Route::get('/food-types', [FoodTypeController::class, 'getAll']);
+        Route::get('/food-types/stores/{id}', [FoodTypeController::class, 'getStores']);
         Route::get('/food-types/{foodtype}', [FoodTypeController::class, 'getID']);
         Route::get('/food-types/id/{id}', [FoodTypeController::class, 'show']);
         Route::patch('/food-types/{id}', [FoodTypeController::class, 'update']);
@@ -67,6 +68,7 @@ Route::prefix('v1')->group(
         Route::patch('/food/{id}', [FoodController::class, 'update']);
         Route::delete('/food/{id}', [FoodController::class, 'destroy']);
         Route::get('/query/food/{date}', [FoodController::class, 'getExpireByDate']);
+        Route::get('/food/shelf/{shelfid}', [FoodController::class, 'getFoodOnShelf']);
     }
 );
 
@@ -119,6 +121,8 @@ Route::prefix('v1')->group(
         Route::get('/stores/{id}', [StoreController::class, 'show']);
         Route::patch('/stores/{id}', [StoreController::class, 'update']);
         Route::delete('/stores/{id}', [StoreController::class, 'destroy']);
+        Route::get('/stores', [StoreController::class, 'getAll']);
+        Route::get('/stores/foodtype/{id}', [StoreController::class, 'getStoreFromGlobalID']);
     }
 );
 

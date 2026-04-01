@@ -32,6 +32,35 @@ class StoreController extends Controller
         return new JsonResponse($data);
     }
 
+    public function getStoreFromGlobalID(int $id): JsonResponse 
+    {
+        $data = DB::select(
+            'SELECT *
+                FROM Stores s, SellFood sf WHERE s.storeID = sf.storeid AND sf.globalid = ?',
+            [$id]
+        );
+
+        if (count($data) < 0) {
+            return new JsonResponse(["error" => "Stores not found"], 404);
+        }
+
+        return new JsonResponse($data);
+    }
+    
+    public function getAll(): JsonResponse
+    {
+        $data = DB::select(
+            'SELECT *
+                FROM stores'
+        );
+
+        if (count($data) <= 0) {
+            return new JsonResponse(["error" => "No stores found"], 404);
+        }
+
+        return new JsonResponse($data);
+    }
+
     /**
      * Add store to the database.
      */

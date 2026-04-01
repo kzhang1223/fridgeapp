@@ -1,4 +1,4 @@
-import BackButton from "../components/BackButtonToFridge";
+import BackButton from "../components/BackButton";
 import PromotionsList from "../components/PromotionsList";
 
 export default function PromotionsPage() {
@@ -10,7 +10,7 @@ export default function PromotionsPage() {
             Promotions
           </h1>
           <p className="mt-2 text-sm text-gray-600 sm:text-base">
-            Current promotions for items in your fridge!
+            Current promotions!
           </p>
         </header>
 

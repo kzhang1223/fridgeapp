@@ -1,6 +1,7 @@
 "use client";
 
 import { UserPlus } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 /**
  * Example component for the shared with sidebar.
@@ -8,6 +9,7 @@ import { UserPlus } from "lucide-react";
  *       share this fridge.
  */
 export function SharedWithUsersList() {
+  const router = useRouter();
   return (
     <div>
       <h2 className="mb-4 text-lg font-semibold text-gray-800">Shared With</h2>
@@ -24,8 +26,12 @@ export function SharedWithUsersList() {
           </div>
           <span className="font-medium text-gray-700">Bob</span>
         </div>
-
-        <button className="mt-2 flex items-center gap-2 font-medium text-blue-600 hover:text-blue-700">
+        <button
+          onClick={() => {
+            router.push("/add-user");
+          }}
+          className="mt-2 flex items-center gap-2 font-medium text-blue-600 hover:text-blue-700"
+        >
           <UserPlus size={20} />
           <span>Add User</span>
         </button>
