@@ -50,15 +50,11 @@ export default function AllRecipesList() {
               <h2 className="text-lg font-semibold text-gray-700">
                 {recipe.name}
               </h2>
-              <h2 className="text-lg font-semibold text-gray-700">
-                {recipe.name}
-              </h2>
             </div>
           ))}
         </div>
       )}
 
-      <div className="mt-6 flex justify-center" style={{ gap: "20px" }}>
       <div className="mt-6 flex justify-center" style={{ gap: "20px" }}>
         <button
           type="button"
