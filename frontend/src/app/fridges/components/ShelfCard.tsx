@@ -5,7 +5,7 @@ import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { API_BASE_URL } from "../../lib/api";
-import type { FridgeItem, Shelf } from "../types/types";
+import type { Food, FridgeItem, Shelf } from "../types/types";
 import { ItemBadge } from "./ItemBadge";
 
 interface ShelfCardProps {
@@ -41,6 +41,59 @@ export function ShelfCard({ shelf }: ShelfCardProps) {
     return data;
   }
 
+  async function resetShelf() {
+    const itemsData = await loadItems();
+    setItems(itemsData);
+  }
+
+  async function handleDateSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const shelfDate: string = (
+      form.elements.namedItem("shelfDate") as HTMLInputElement
+    ).value;
+
+    if (!shelfDate) return;
+
+    console.log(shelfDate);
+
+    const response = await fetch(`${API_BASE_URL}/v1/query/food/` + shelfDate, {
+      method: "GET",
+    });
+
+    const data = (await response.json()) as Food[];
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error(
+        "GET /v1/query/food/" + shelfDate + " failed:",
+        response.status,
+        errorText,
+      );
+      return;
+    } else {
+      console.log(data);
+    }
+
+    const fridgeVersionData: FridgeItem[] = data.map((item) => ({
+      foodid: item.foodid,
+      name: item.name,
+      quantity: item.quantity,
+    }));
+
+    console.log(fridgeVersionData);
+
+    const tempItems: FridgeItem[] = [];
+    const allowedIds = new Set(fridgeVersionData.map((item) => item.foodid));
+    items.forEach((item: FridgeItem) => {
+      if (allowedIds.has(item.foodid)) {
+        tempItems.push(item);
+      }
+    });
+
+    setItems(tempItems);
+    form.reset();
+  }
+
   useEffect(() => {
     async function init() {
       const itemsData = await loadItems();
@@ -55,6 +108,34 @@ export function ShelfCard({ shelf }: ShelfCardProps) {
         <h3 className="text-sm font-medium tracking-wider text-gray-500 uppercase">
           Shelf
         </h3>
+        <form
+          onSubmit={handleDateSubmit}
+          className="mb-4 flex flex-wrap items-end gap-3"
+        >
+          <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
+            Find Food That Will Expire By This Date
+            <input
+              type="date"
+              name="shelfDate"
+              className="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-400 focus:outline-none"
+            />
+          </label>
+          <div className="flex items-end gap-2">
+            <button
+              type="submit"
+              className="rounded-lg bg-blue-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-600"
+            >
+              Find
+            </button>
+            <button
+              type="button"
+              onClick={resetShelf}
+              className="rounded-lg bg-blue-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-600"
+            >
+              Reset
+            </button>
+          </div>
+        </form>
         <button
           type="button"
           onClick={() => router.push("/create-food/" + shelf.id)}
@@ -69,13 +150,7 @@ export function ShelfCard({ shelf }: ShelfCardProps) {
           <span className="text-sm text-gray-400 italic">No items yet.</span>
         )}
         {items.map((item) => (
-          <ItemBadge
-            key={`${item.name}-${item.foodid}`}
-            item={item}
-            onClick={() => {
-              console.log("clicked");
-            }}
-          />
+          <ItemBadge key={`${item.name}-${item.foodid}`} item={item} />
         ))}
       </div>
     </div>
