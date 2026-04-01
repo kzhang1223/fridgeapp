@@ -23,3 +23,12 @@ export type Container = {
     preptime: number;
     howmanyitfeeds: number;
   };
+
+  export type User = {
+    userid: number;
+    color: string;
+    username: string;
+    firstname: string;
+    lastname: string;
+    address: string;
+  };
