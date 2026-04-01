@@ -43,9 +43,10 @@ Route::prefix('v1')->group(
         Route::post('/users', [UsersController::class, 'store']);
         Route::patch('/users/{id}', [UsersController::class, 'update']);
         Route::delete('/users/{id}', [UsersController::class, 'destroy']);
-
+        Route::get('/users/{containerid}/allshelves', [UserShelvesController::class, 'usersWhoOwnAllShelves']);
         Route::get('/users/{id}/fridges', [UserFridgesController::class, 'show']);
         Route::get('/users/{id}/shelves', [UserShelvesController::class, 'show']);
+        Route::post('/users/shelves', [UserShelvesController::class, 'store']);
     }
 );
 
