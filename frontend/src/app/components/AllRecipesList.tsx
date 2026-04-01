@@ -11,9 +11,9 @@ export default function AllRecipesList() {
     setLoading(true);
     let url;
     if (filterPrepTime == 10) {
-      url = `${API_BASE_URL}/v1/food-types`; //TODO update w/ wtv we use for <10 filter
+      url = `${API_BASE_URL}/v1/recipes?preptimelt=10`; //TODO update w/ wtv we use for <10 filter
     } else if (filterPrepTime == 2) {
-      url = `${API_BASE_URL}/v1/food-types`; //TODO update w/ wtv we use for mealtype filter
+      url = `${API_BASE_URL}/v1/recipes?mealtype=Breakfast`; //TODO update w/ wtv we use for mealtype filter
     } else {
       url = `${API_BASE_URL}/v1/recipes`;
     }
