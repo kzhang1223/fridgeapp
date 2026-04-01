@@ -34,6 +34,8 @@ export default function ViewFoodForm({ id }: { id?: string }) {
     shelfid: 0,
     containerid: 0,
   });
+  const [loading, setLoading] = useState<boolean>(false);
+  const [saving, setSaving] = useState<boolean>(false);
 
   async function loadFoodTypeData(id: number): Promise<string> {
     const getAllResponse = await fetch(
@@ -140,31 +142,36 @@ export default function ViewFoodForm({ id }: { id?: string }) {
 
   useEffect(() => {
     async function init() {
-      const types = await loadFoodTypes();
-      setFoodTypes(types);
-      const food = await loadFood();
-      if (food.length > 0) {
-        const data = food[0];
-        setFoodData(
-          data ?? {
-            name: "",
-            dateputin: "",
-            expirationdate: "",
-            isshared: false,
-            quantity: 0,
-            globalid: 0,
-            spoiled: false,
-            shelfid: 0,
-            containerid: 0,
-          },
-        );
-        const selectedTypeName =
-          types.find((type) => type.globalid === data?.globalid)?.name ??
-          (await loadFoodTypeData(food[0]?.globalid ?? 0));
-        setFoodTypeData(selectedTypeName);
-        console.log("food type " + selectedTypeName);
-        const stores = await loadStoreNames(data?.globalid ?? 0);
-        setStoreNames(stores);
+      setLoading(true);
+      try {
+        const types = await loadFoodTypes();
+        setFoodTypes(types);
+        const food = await loadFood();
+        if (food.length > 0) {
+          const data = food[0];
+          setFoodData(
+            data ?? {
+              name: "",
+              dateputin: "",
+              expirationdate: "",
+              isshared: false,
+              quantity: 0,
+              globalid: 0,
+              spoiled: false,
+              shelfid: 0,
+              containerid: 0,
+            },
+          );
+          const selectedTypeName =
+            types.find((type) => type.globalid === data?.globalid)?.name ??
+            (await loadFoodTypeData(food[0]?.globalid ?? 0));
+          setFoodTypeData(selectedTypeName);
+          console.log("food type " + selectedTypeName);
+          const stores = await loadStoreNames(data?.globalid ?? 0);
+          setStoreNames(stores);
+        }
+      } finally {
+        setLoading(false);
       }
     }
     void init();
@@ -186,6 +193,17 @@ export default function ViewFoodForm({ id }: { id?: string }) {
       .value;
     const foodType = (form.elements.namedItem("foodType") as HTMLSelectElement)
       .value;
+    if (
+      name == "" ||
+      datePutIn == "" ||
+      foodType == "blank" ||
+      expirationDate == ""
+    ) {
+      window.confirm("Missing Name, Date Put In, Food Type or Expiration Date");
+      return;
+    }
+
+    setSaving(true);
     const body: Record<string, unknown> = {
       expirationdate: null,
       spoiled: null,
@@ -241,22 +259,43 @@ export default function ViewFoodForm({ id }: { id?: string }) {
       body.globalid = foodTypeData;
     }
 
-    const response = await fetch(`${API_BASE_URL}/v1/food/` + id, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
+    try {
+      const response = await fetch(`${API_BASE_URL}/v1/food/` + id, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
 
-    if (!response.ok) {
-      return;
-    } else {
-      console.log("PATCH /v1/food/" + id + "succeeded:", response.status, body);
-      return;
+      if (!response.ok) {
+        return;
+      } else {
+        console.log(
+          "PATCH /v1/food/" + id + "succeeded:",
+          response.status,
+          body,
+        );
+        return;
+      }
+    } finally {
+      setSaving(false);
     }
+  }
+
+  if (loading) {
+    return (
+      <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="flex items-center gap-3 text-sm font-medium text-gray-600">
+          Loading food...
+        </div>
+      </div>
+    );
   }
 
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+      <h2 className="text-lg font-bold text-red-600">
+        {foodData.spoiled ? "Spoiled!" : ""}
+      </h2>
       <form onSubmit={handleSaveUpdate} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <span className="mb-1 text-gray-700">Name</span>
@@ -368,10 +407,12 @@ export default function ViewFoodForm({ id }: { id?: string }) {
         </div>
         <button
           type="submit"
-          className="mt-2 rounded-lg bg-blue-500 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600"
+          disabled={saving}
+          className="mt-2 rounded-lg bg-blue-500 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Save
+          {saving ? "Saving..." : "Save"}
         </button>
+        {saving && <p className="text-sm text-gray-600">Saving details...</p>}
       </form>
       <div className="mt-8 border-t border-gray-200 pt-6">
         <h4 className="text-lg font-semibold text-gray-900">
