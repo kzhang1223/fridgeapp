@@ -1,7 +1,6 @@
 "use client";
 
 import { Plus } from "lucide-react";
-
 import type { Shelf } from "../types/types";
 import { ShelfCard } from "./ShelfCard";
 

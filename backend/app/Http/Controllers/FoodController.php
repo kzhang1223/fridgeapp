@@ -189,4 +189,16 @@ class FoodController extends Controller
         }
         return new JsonResponse(['message' => 'Successfully deleted food']);
     }
+
+    public function countFoodInContainer(int $containerid, int $globalid):JsonResponse {
+        $data = DB::select(
+            'SELECT f2.globalid, COUNT(f2.name)
+                FROM Food2 f2
+                WHERE f2.containerid = ? AND f2.globalid = ?
+                GROUP BY f2.globalid',
+            [$containerid, $globalid]
+        );
+
+        return new JsonResponse($data);
+    }
 }

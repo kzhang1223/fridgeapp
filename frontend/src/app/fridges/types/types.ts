@@ -21,7 +21,7 @@ export interface NewItemFormData {
 }
 
 export interface Food {
-foodid: number;
+  foodid: number;
   name: string;
   dateputin: string;
   expirationdate: string;

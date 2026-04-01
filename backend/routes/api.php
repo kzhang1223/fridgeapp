@@ -70,6 +70,7 @@ Route::prefix('v1')->group(
         Route::delete('/food/{id}', [FoodController::class, 'destroy']);
         Route::get('/query/food/{date}', [FoodController::class, 'getExpireByDate']);
         Route::get('/food/shelf/{shelfid}', [FoodController::class, 'getFoodOnShelf']);
+        Route::get('/food/container/{containerid}/{globalid}', [FoodController::class, 'countFoodInContainer']);
     }
 );
 
