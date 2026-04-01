@@ -2,9 +2,6 @@ import AllContainersList from "../components/AllContainersList";
 import BackButton from "../components/BackButton";
 import AddContainerButton from "../components/addContainerButton";
 
-import BackButton from "../components/BackButton";
-import AddContainerButton from "../components/addContainerButton";
-
 export default function HomePage() {
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-10 sm:px-6 lg:px-8">

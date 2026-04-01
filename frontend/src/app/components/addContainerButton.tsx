@@ -9,8 +9,6 @@ export default function AddContainerButton() {
     router.push("/recipesPage"); //TODO: update to change to add Container Page
   };
 
-
-export default function BackButton() {
   return (
     <button
       type="button"
