@@ -182,7 +182,7 @@ VALUES (
     );
 INSERT INTO Food1 (ExpirationDate, Spoiled)
 VALUES ('2025-12-01', true),
-    ('2026-03-12', false),
+    ('2026-03-12', true),
     ('2026-04-15', false),
     ('2026-06-30', false),
     ('2026-08-20', false),
@@ -405,7 +405,7 @@ VALUES (
         'Cheddar Cheese',
         1,
         5,
-        3,
+        1,
         1,
         '2026-02-15'
     ),
@@ -415,8 +415,8 @@ VALUES (
         'Chicken Breast',
         2,
         3,
-        4,
         2,
+        1,
         '2025-11-20'
     ),
     (
@@ -425,7 +425,7 @@ VALUES (
         'Frozen Pizza',
         3,
         6,
-        1,
+        2,
         1,
         '2026-02-10'
     ),
