@@ -3,34 +3,34 @@
 import { Plus } from "lucide-react";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { API_BASE_URL } from "../../lib/api";
 import type { Food, FridgeItem, Shelf } from "../types/types";
 import { ItemBadge } from "./ItemBadge";
 
 interface ShelfCardProps {
   shelf: Shelf;
-  //   onAddItem: (id: number) => void;
+  containerid: number;
 }
 
-export function ShelfCard({ shelf }: ShelfCardProps) {
+export function ShelfCard({ shelf, containerid }: ShelfCardProps) {
   const router = useRouter();
-  const [items, setItems] = useState<FridgeItem[]>([]);
+  const [shelfItems, setShelfItems] = useState<FridgeItem[]>([]);
 
-  async function loadItems(): Promise<FridgeItem[]> {
-    const getAllResponse = await fetch(
+  const loadItems = useCallback(async (): Promise<FridgeItem[]> => {
+    const foodOnShelfResponse = await fetch(
       `${API_BASE_URL}/v1/food/shelf/` + shelf.id,
       {
         method: "GET",
       },
     );
+    const data = (await foodOnShelfResponse.json()) as FridgeItem[];
 
-    const data = (await getAllResponse.json()) as FridgeItem[];
-    if (!getAllResponse.ok) {
-      const errorText = await getAllResponse.text();
+    if (!foodOnShelfResponse.ok) {
+      const errorText = await foodOnShelfResponse.text();
       console.error(
         "GET /v1/food/shelf/" + shelf.id,
-        getAllResponse.status,
+        foodOnShelfResponse.status,
         errorText,
       );
       return [];
@@ -39,14 +39,14 @@ export function ShelfCard({ shelf }: ShelfCardProps) {
     }
 
     return data;
-  }
+  }, [shelf.id]);
 
   async function resetShelf() {
     const itemsData = await loadItems();
-    setItems(itemsData);
+    setShelfItems(itemsData);
   }
 
-  async function handleDateSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleDateSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const shelfDate: string = (
@@ -84,23 +84,23 @@ export function ShelfCard({ shelf }: ShelfCardProps) {
 
     const tempItems: FridgeItem[] = [];
     const allowedIds = new Set(fridgeVersionData.map((item) => item.foodid));
-    items.forEach((item: FridgeItem) => {
+    shelfItems.forEach((item: FridgeItem) => {
       if (allowedIds.has(item.foodid)) {
         tempItems.push(item);
       }
     });
 
-    setItems(tempItems);
+    setShelfItems(tempItems);
     form.reset();
   }
 
   useEffect(() => {
     async function init() {
       const itemsData = await loadItems();
-      setItems(itemsData);
+      setShelfItems(itemsData);
     }
     void init();
-  }, []);
+  }, [loadItems]);
 
   return (
     <div className="rounded-xl border border-gray-300 bg-white p-4 shadow-sm">
@@ -138,7 +138,9 @@ export function ShelfCard({ shelf }: ShelfCardProps) {
         </form>
         <button
           type="button"
-          onClick={() => router.push("/create-food/" + shelf.id)}
+          onClick={() =>
+            router.push(`/create-food/${shelf.id}?containerid=${containerid}`)
+          }
           aria-label="Add item to this shelf"
           className="flex size-8 shrink-0 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-blue-600 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:outline"
         >
@@ -146,10 +148,10 @@ export function ShelfCard({ shelf }: ShelfCardProps) {
         </button>
       </div>
       <div className="flex flex-wrap gap-2">
-        {items.length === 0 && (
+        {shelfItems.length === 0 && (
           <span className="text-sm text-gray-400 italic">No items yet.</span>
         )}
-        {items.map((item) => (
+        {shelfItems.map((item) => (
           <ItemBadge key={`${item.name}-${item.foodid}`} item={item} />
         ))}
       </div>

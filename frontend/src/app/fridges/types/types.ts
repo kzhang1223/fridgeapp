@@ -4,10 +4,13 @@ export interface FridgeItem {
   quantity: number;
 }
 
+export interface ShelfApiRow {
+  fridgeid: number;
+  shelfid: number;
+}
+
 export interface Shelf {
-  id: number;
-  type: "fridge" | "freezer";
-  items: FridgeItem[];
+  id: number
 }
 
 export interface NewItemFormData {

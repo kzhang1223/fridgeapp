@@ -1,14 +1,18 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { API_BASE_URL } from "../lib/api";
 
 export default function CreateFoodForm() {
   const [foodTypes, setFoodTypes] = useState<string[]>([]);
   const params = useParams();
-  const { shelfid } = params;
+  const searchParams = useSearchParams();
+  const shelfid = Number(params.shelfid);
+  const containerid = Number(searchParams.get("containerid"));
   const [loading, setLoading] = useState<boolean>(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [statusError, setStatusError] = useState<string | null>(null);
 
   async function loadFoodTypes(): Promise<string[]> {
     const getAllResponse = await fetch(`${API_BASE_URL}/v1/food-types`, {
@@ -50,6 +54,8 @@ export default function CreateFoodForm() {
   async function handleSave(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
+    setStatusMessage(null);
+    setStatusError(null);
 
     const name = (form.elements.namedItem("name") as HTMLInputElement).value;
     const datePutIn = (form.elements.namedItem("datePutIn") as HTMLInputElement)
@@ -70,7 +76,17 @@ export default function CreateFoodForm() {
       foodType == "blank" ||
       expirationDate == ""
     ) {
-      window.confirm("Missing Name, Date Put In, Food Type or Expiration Date");
+      setStatusError(
+        "Missing Name, Date Put In, Food Type or Expiration Date.",
+      );
+      return;
+    }
+    if (!Number.isInteger(shelfid) || shelfid <= 0) {
+      setStatusError("Invalid shelf selected.");
+      return;
+    }
+    if (!Number.isInteger(containerid) || containerid <= 0) {
+      setStatusError("Invalid container selected.");
       return;
     }
 
@@ -82,8 +98,8 @@ export default function CreateFoodForm() {
       name: name,
       quantity: null,
       globalid: 1,
-      shelfid: Number(shelfid),
-      containerid: 1,
+      shelfid: shelfid,
+      containerid: containerid,
       dateputin: datePutIn,
     };
 
@@ -104,48 +120,63 @@ export default function CreateFoodForm() {
       body.quantity = Number(quantity);
     }
 
-    const getResponse = await fetch(
-      `${API_BASE_URL}/v1/food-types/${foodType}`,
-      {
-        method: "GET",
-      },
-    );
+    try {
+      const getResponse = await fetch(
+        `${API_BASE_URL}/v1/food-types/${foodType}`,
+        {
+          method: "GET",
+        },
+      );
+      const data = (await getResponse.json()) as Array<{ globalid: number }>;
 
-    const data = (await getResponse.json()) as Array<{ globalid: number }>;
-    let errorText = "";
-    if (!getResponse.ok) {
-      errorText = await getResponse.text();
-      console.error(
-        "GET /v1/food-types/${foodType} failed:",
-        getResponse.status,
-        errorText,
-      );
-    } else {
-      console.log(
-        "GET /v1/food-types/${foodType} succeeded:",
-        getResponse.status,
-        data,
-      );
+      if (!getResponse.ok) {
+        setStatusError("Unable to get selected food type.");
+        return;
+      }
+
       const foodTypeData = data[0]?.globalid;
+      if (!foodTypeData) {
+        setStatusError("Selected food type is invalid.");
+        return;
+      }
       body.globalid = foodTypeData;
+    } catch {
+      setStatusError("Error while getting food type.");
+      return;
     }
 
-    let response: Response | null = null;
     try {
-      response = await fetch(`${API_BASE_URL}/v1/food`, {
+      const response = await fetch(`${API_BASE_URL}/v1/food`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-    } catch {
-      return;
-    } finally {
-      if (response?.ok) {
-        form.reset();
-        console.log("POST /v1/food succeeded:", response.status, body);
-        window.confirm("Food Saved!");
+
+      let payload: {
+        error?: string;
+        message?: string;
+        foodid?: number;
+      } | null = null;
+      try {
+        payload = (await response.json()) as {
+          error?: string;
+          message?: string;
+          foodid?: number;
+        };
+      } catch {
+        payload = null;
       }
 
+      if (!response.ok || payload?.error || !payload?.foodid) {
+        setStatusError(payload?.error ?? "Failed to save food.");
+        return;
+      }
+
+      form.reset();
+      setStatusMessage("Food saved.");
+    } catch {
+      setStatusError("Network error while saving food.");
+    } finally {
       setLoading(false);
     }
   }
@@ -243,6 +274,10 @@ export default function CreateFoodForm() {
         >
           {loading ? "Saving..." : "Save"}
         </button>
+        {statusError && <p className="text-sm text-red-600">{statusError}</p>}
+        {statusMessage && (
+          <p className="text-sm text-green-700">{statusMessage}</p>
+        )}
         {loading && <p className="text-sm text-gray-600">Saving details...</p>}
       </form>
     </div>
