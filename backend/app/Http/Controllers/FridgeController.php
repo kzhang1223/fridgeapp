@@ -163,16 +163,18 @@ class FridgeController extends Controller
     /**
      * Get all shelves belonging to a specific fridge.
      *
+     * This endpoint also works for freezers.
+     * 
      * @param  int  $id  The fridge's ContainerID
      * @return JsonResponse Array of objects with FridgeID and shelfid
      */
     public function getShelves(int $id): JsonResponse
     {
         $data = DB::select(
-            'SELECT fd.ContainerID as FridgeID, o.shelfid
-            FROM ownsshelf o, fridge fd
-            WHERE o.containerid = fd.ContainerID
-            AND fd.ContainerID = ?',
+            'SELECT c.ContainerID as FridgeID, s.shelfid
+            FROM shelf s, container c
+            WHERE s.containerid = c.ContainerID
+            AND c.ContainerID = ?',
             [$id]
         );
 
