@@ -139,7 +139,7 @@ class UsersController extends Controller
         $query = DB::table('users');
         $num = 0;
         foreach ($filters as $filter) {//Attribute: USERID value: 1 logic: AND/OR operator: =
-            $operator = $filter['operator'];
+            $operator = "=";
             $attribute = $filter['attribute'];
             $value = $filter['value'];
             $logic = $filter['logic'] ?? 'AND';
