@@ -57,6 +57,7 @@ Route::prefix('v1')->group(
     function () {
         Route::get('/recipes', [RecipesController::class, 'index']);
         Route::get('/recipes/{id}', [RecipesController::class, 'show']);
+        Route::get('/recipes/mealtype/{mealtype}', [RecipesController::class, 'countNumberOfMealType']);
         Route::post('/recipes', [RecipesController::class, 'store']);
         Route::patch('/recipes/{id}', [RecipesController::class, 'update']);
         Route::delete('/recipes/{id}', [RecipesController::class, 'destroy']);
@@ -135,6 +136,7 @@ Route::prefix('v1')->group(
     function () {
         Route::get('/food-promotions', [FoodPromotionsController::class, 'index']);
         Route::get('/food-promotions/{id}', [FoodPromotionsController::class, 'show']);
+        Route::get('/food-promotions/find/maxDiscount', [FoodPromotionsController::class, 'findMaxDiscount']);
         Route::post('/food-promotions', [FoodPromotionsController::class, 'store']);
         Route::patch('/food-promotions/{id}', [FoodPromotionsController::class, 'update']);
         Route::delete('/food-promotions/{id}', [FoodPromotionsController::class, 'destroy']);
