@@ -156,11 +156,13 @@ export default function FridgeViewPage() {
             <ShelfSection
               title="Fridge"
               shelves={fridgeShelves}
+              containerid={containerid}
             />
             <div className="h-4 w-full rounded-full bg-gray-300 shadow-inner" />
             <ShelfSection
               title="Freezer"
               shelves={freezerShelves} // !!! TODO: Implement freezer shelves. Remove hardcoded containerid.
+              containerid={4} // !!! TODO: Remove hardcoded containerid.
             />
           </div>
         </div>
