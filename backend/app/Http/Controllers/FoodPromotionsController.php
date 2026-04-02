@@ -333,4 +333,20 @@ class FoodPromotionsController extends Controller
 
         return true;
     }
+
+    public function findMaxDiscount(): JsonResponse {
+        $data = DB::select(
+            'SELECT f1.storeid, f1.discount
+                FROM foodpromotions f1
+                WHERE f1.discount >= ALL (SELECT MAX(f2.discount)
+                                        FROM foodpromotions f2
+                                        GROUP BY f2.storeid)'
+        );
+
+        if (count($data) < 0) {
+            return new JsonResponse(['error' => 'Food promotions not found'], 404);
+        }
+
+        return new JsonResponse($data);
+    }
 }
