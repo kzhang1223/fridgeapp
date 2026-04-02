@@ -126,7 +126,7 @@ export default function FridgeViewPage() {
           >
             <div className="flex flex-col gap-1">
               <span className="text-sm font-semibold text-gray-700">
-                Food Type
+                How many food in your fridge with this food type
               </span>
               <select
                 name="foodType"
