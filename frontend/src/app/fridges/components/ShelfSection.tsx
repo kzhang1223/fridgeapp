@@ -7,11 +7,13 @@ import { ShelfCard } from "./ShelfCard";
 interface ShelfSectionProps {
   title: string;
   shelves: Shelf[];
+  containerid: number;
 }
 
 export function ShelfSection({
   title,
   shelves,
+  containerid,
 }: ShelfSectionProps) {
   return (
     <section className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
@@ -20,7 +22,7 @@ export function ShelfSection({
       </h2>
       <div className="space-y-4">
         {shelves.map((shelf) => (
-          <ShelfCard key={shelf.id} shelf={shelf} />
+          <ShelfCard key={shelf.id} shelf={shelf} containerid={containerid} />
         ))}
         <button
         //   onClick={() => onAddShelf()} // !!! TODO: Implement add shelf
