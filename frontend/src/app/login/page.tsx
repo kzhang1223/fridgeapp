@@ -53,7 +53,7 @@ export default function LoginPage() {
   useEffect(() => {
     if (loginResponse && loginResponse?.status === "success") {
       console.log(loginResponse);
-      router.push(`/fridges?userid=${loginResponse.user.userid}`);
+      router.push(`/allContainers?userid=${loginResponse.user.userid}`);
     }
   }, [loginResponse, router]);
 
