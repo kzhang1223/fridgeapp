@@ -19,6 +19,9 @@ export default function InputIDForm() {
   const [loadingFilter, setLoadingFilter] = useState(false);
   const [firstFilter, setFirstFilter] = useState(true);
   const [currentFilters, setCurrentFilters] = useState<Filter[]>([]);
+  const [usersWithAllShelves, setUsersWithAllShelves] = useState<
+    Array<{ userid: number; username: string }>
+  >([]);
   const userAttributes = ["username", "firstname", "lastname"];
 
   const fetchUsers = useCallback(async () => {
@@ -163,13 +166,47 @@ export default function InputIDForm() {
     setCurrentFilters([]);
     await fetchUsers();
     setFirstFilter(true);
+    setUsersWithAllShelves([]);
+  }
+
+  async function handleDivision() {
+    console.log("container id: " + containerid);
+    const getAllResponse = await fetch(
+      `${API_BASE_URL}/v1/users/1/allshelves`,
+      {
+        method: "GET",
+      },
+    );
+
+    const data = (await getAllResponse.json()) as Array<{
+      userid: number;
+      username: string;
+    }>;
+    if (!getAllResponse.ok) {
+      const errorText = await getAllResponse.text();
+      console.error(
+        "GET /v1/users/" + containerid + "/allshelves failed:",
+        getAllResponse.status,
+        errorText,
+      );
+      return [];
+    } else {
+      console.log(data);
+    }
+
+    setUsersWithAllShelves(data);
   }
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-      <form onSubmit={handleSave} className="flex flex-col gap-4">
+    <div className="space-y-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+      <form
+        onSubmit={handleSave}
+        className="space-y-4 rounded-xl border border-gray-100 bg-gray-50 p-4"
+      >
         <div className="flex flex-col gap-1">
-          <span className="mb-1 text-gray-700">Add User to Fridge/Freezer</span>
+          <span className="mb-1 text-sm font-medium text-gray-700">
+            Add User to Fridge/Freezer
+          </span>
           <select
             name="users"
             required
@@ -187,14 +224,19 @@ export default function InputIDForm() {
         <button
           type="submit"
           disabled={loadingSave}
-          className="mt-2 rounded-lg bg-blue-500 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full rounded-lg bg-blue-500 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loadingSave ? "Saving user..." : "Save user"}
         </button>
       </form>
-      <form onSubmit={handleFilter} className="flex flex-col gap-4">
+      <form
+        onSubmit={handleFilter}
+        className="space-y-4 rounded-xl border border-gray-100 bg-gray-50 p-4"
+      >
         <div className="flex flex-col gap-1">
-          <span className="mb-1 text-gray-700">Attribute</span>
+          <span className="mb-1 text-sm font-medium text-gray-700">
+            Attribute
+          </span>
           <select
             name="attribute"
             className="rounded-lg border border-gray-300 px-4 py-2 text-sm focus:ring-2 focus:ring-blue-400 focus:outline-none"
@@ -213,7 +255,9 @@ export default function InputIDForm() {
           <div></div>
         ) : (
           <div className="flex flex-col gap-1">
-            <span className="mb-1 text-gray-700">AND or OR</span>
+            <span className="mb-1 text-sm font-medium text-gray-700">
+              AND or OR
+            </span>
             <select
               name="logic"
               className="rounded-lg border border-gray-300 px-4 py-2 text-sm focus:ring-2 focus:ring-blue-400 focus:outline-none"
@@ -232,7 +276,7 @@ export default function InputIDForm() {
         )}
 
         <div className="flex flex-col gap-1">
-          <span className="mb-1 text-gray-700">Value:</span>
+          <span className="mb-1 text-sm font-medium text-gray-700">Value</span>
           <label htmlFor="rename-food-type-id" className="sr-only">
             Value
           </label>
@@ -247,27 +291,66 @@ export default function InputIDForm() {
         <button
           type="submit"
           disabled={loadingFilter}
-          className="mt-2 rounded-lg bg-blue-500 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full rounded-lg bg-blue-500 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loadingFilter ? "Filtering..." : "Add Filter"}
         </button>
       </form>
-      <button
-        type="button"
-        onClick={handleReset}
-        className="rounded-lg bg-red-500 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-red-600"
-      >
-        Reset
-      </button>
-      <p>Current Filters</p>
-      <ul>
-        {currentFilters.map((filter, index) => (
-          <li key={index}>
-            {index > 0 ? `${filter.logic ?? "AND"} ` : ""}
-            {filter.attribute}: {filter.value}
-          </li>
-        ))}
-      </ul>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <button
+          type="button"
+          onClick={handleReset}
+          className="rounded-lg bg-red-500 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-red-600"
+        >
+          Reset
+        </button>
+        <button
+          type="button"
+          onClick={handleDivision}
+          className="rounded-lg bg-green-500 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-green-600"
+        >
+          Find Users With All Shelves
+        </button>
+      </div>
+
+      <div className="space-y-2 rounded-xl border border-gray-100 bg-gray-50 p-4">
+        <p className="text-sm font-semibold text-gray-800">Current Filters</p>
+        <ul className="space-y-1 text-sm text-gray-700">
+          {currentFilters.length === 0 ? (
+            <li className="text-gray-500">No filters added yet.</li>
+          ) : (
+            currentFilters.map((filter, index) => (
+              <li
+                key={index}
+                className="rounded-md border border-gray-200 bg-white px-3 py-2"
+              >
+                {index > 0 ? `${filter.logic ?? "AND"} ` : ""}
+                {filter.attribute}: {filter.value}
+              </li>
+            ))
+          )}
+        </ul>
+      </div>
+
+      <div className="space-y-2 rounded-xl border border-gray-100 bg-gray-50 p-4">
+        <p className="text-sm font-semibold text-gray-800">
+          Users With All Shelves
+        </p>
+        <ul className="space-y-1 text-sm text-gray-700">
+          {usersWithAllShelves.length === 0 ? (
+            <li className="text-gray-500">No users loaded yet.</li>
+          ) : (
+            usersWithAllShelves.map((user) => (
+              <li
+                key={user.userid}
+                className="rounded-md border border-gray-200 bg-white px-3 py-2"
+              >
+                Username: {user.username}
+              </li>
+            ))
+          )}
+        </ul>
+      </div>
     </div>
   );
 }

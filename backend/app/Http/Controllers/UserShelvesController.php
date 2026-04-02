@@ -55,15 +55,15 @@ class UserShelvesController extends Controller
     public function usersWhoOwnAllShelves(int $containerid): JsonResponse
     {
         $data = DB::select(
-       'SELECT u.UserID
+       'SELECT u.UserID, u.username
        FROM Users u
        WHERE NOT EXISTS (
                 SELECT s.ShelfID
                 FROM Shelf s
                 WHERE s.ContainerID = ? AND NOT EXISTS (
-                    SELECT o.ContainerID
+                    SELECT o.UserID
                     FROM ownsshelf o
-                    WHERE o.UserID = u.UserID
+                    WHERE o.UserID = u.UserID AND s.shelfid = o.shelfid
                 )
             )',
             [$containerid]
