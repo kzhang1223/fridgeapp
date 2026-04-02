@@ -1,12 +1,12 @@
 "use client";
 
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { API_BASE_URL } from "../lib/api";
 import { LeftSideBar } from "./components/leftSideBar/LeftSideBar";
 import { RightSideBar } from "./components/rightSideBar/RightSideBar";
 import { ShelfSection } from "./components/ShelfSection";
 import { useFridgeState } from "./hooks/useFridgeState";
-import { useRouter, useSearchParams } from "next/navigation";
 
 export default function FridgeViewPage() {
   const searchParams = useSearchParams();
@@ -17,7 +17,9 @@ export default function FridgeViewPage() {
   const containerid = Number(containeridParam ?? -1); // -1 is invalid containerid
   const userid = Number(useridParam ?? -1); // -1 is invalid userid
 
-  const { shelves, addShelf } = useFridgeState(containerid);
+  const { shelves: fridgeShelves } = useFridgeState(containerid);
+  const { shelves: freezerShelves } = useFridgeState(4); // !!! TODO: Implement freezer shelves. Remove hardcoded containerid.
+
   const [foodTypes, setFoodTypes] = useState<
     Array<{ name: string; globalid: number }>
   >([]);
@@ -70,7 +72,7 @@ export default function FridgeViewPage() {
       }
     }
     void init();
-  }, [shelves]);
+  }, [fridgeShelves]);
 
   async function handleCount(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -153,16 +155,12 @@ export default function FridgeViewPage() {
           <div className="flex flex-col gap-6 rounded-4xl border-8 border-gray-300 bg-gray-100 p-4 shadow-xl md:p-6">
             <ShelfSection
               title="Fridge"
-              type="fridge"
-              shelves={shelves}
-              onAddShelf={addShelf}
+              shelves={fridgeShelves}
             />
             <div className="h-4 w-full rounded-full bg-gray-300 shadow-inner" />
             <ShelfSection
               title="Freezer"
-              type="freezer"
-              shelves={shelves}
-              onAddShelf={addShelf}
+              shelves={freezerShelves} // !!! TODO: Implement freezer shelves. Remove hardcoded containerid.
             />
           </div>
         </div>
