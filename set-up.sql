@@ -515,6 +515,7 @@ VALUES (
 INSERT INTO OwnsShelf (ShelfID, ContainerID, UserID)
 VALUES (1, 1, 1),
     (2, 1, 1),
+    (3, 1, 1),
     (3, 1, 2),
     (4, 2, 3),
     (5, 2, 4),
