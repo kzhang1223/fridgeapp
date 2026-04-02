@@ -8,6 +8,18 @@ import { RightSideBar } from "./components/rightSideBar/RightSideBar";
 import { ShelfSection } from "./components/ShelfSection";
 import { useFridgeState } from "./hooks/useFridgeState";
 
+function foodTypeCountFromRow(
+  row: Record<string, unknown> | undefined,
+): number {
+  if (!row) {
+    return 0;
+  }
+  if (typeof row.count === "number") {
+    return row.count;
+  }
+  return 0;
+}
+
 export default function FridgeViewPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -135,34 +147,68 @@ export default function FridgeViewPage() {
     void init();
   }, [fridgeShelves]);
 
-  async function handleCount(e: React.FormEvent<HTMLFormElement>) {
+  async function handleCount(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
-    const globalId = (form.elements.namedItem("foodType") as HTMLSelectElement)
-      .value;
+    const globalId = Number(
+      (form.elements.namedItem("foodType") as HTMLSelectElement).value,
+    );
 
-    if (globalId === "blank" || containerid === 0) {
+    if (globalId <= 0 || containerid === 0) {
       return;
     }
 
+    const hasFreezer = freezerId != null && freezerId > 0;
+
     setCounting(true);
     try {
-      const getResponse = await fetch(
+      const getResponse = fetch(
         `${API_BASE_URL}/v1/food/container/${containerid}/${globalId}`,
         { method: "GET" },
       );
 
-      const data = (await getResponse.json()) as Array<{ count?: number }>;
-      if (!getResponse.ok) {
-        const errorText = await getResponse.text();
+      const [fridgeResponse, freezerResponse] = hasFreezer
+        ? await Promise.all([
+            getResponse,
+            fetch(
+              `${API_BASE_URL}/v1/food/container/${freezerId}/${globalId}`,
+              { method: "GET" },
+            ),
+          ])
+        : [await getResponse, null];
+
+      if (!fridgeResponse.ok) {
+        const errorText = await fridgeResponse.text();
         console.error(
-          "GET /v1/food/container/" + containerid + "/" + globalId + " failed:",
-          getResponse.status,
+          `GET /v1/food/container/${containerid}/${globalId} failed:`,
+          fridgeResponse.status,
           errorText,
         );
-      } else {
-        setFoodTypeCount(data[0]?.count ?? 0);
+        return;
       }
+
+      const fridgeData = (await fridgeResponse.json()) as Array<
+        Record<string, unknown>
+      >;
+      let total = foodTypeCountFromRow(fridgeData[0]);
+
+      if (hasFreezer && freezerResponse) {
+        if (!freezerResponse.ok) {
+          const errorText = await freezerResponse.text();
+          console.error(
+            `GET /v1/food/container/${freezerId}/${globalId} failed:`,
+            freezerResponse.status,
+            errorText,
+          );
+        } else {
+          const freezerData = (await freezerResponse.json()) as Array<
+            Record<string, unknown>
+          >;
+          total += foodTypeCountFromRow(freezerData[0]);
+        }
+      }
+
+      setFoodTypeCount(total);
     } finally {
       setCounting(false);
     }
@@ -184,7 +230,9 @@ export default function FridgeViewPage() {
           >
             <div className="flex flex-col gap-1">
               <span className="text-sm font-semibold text-gray-700">
-                How many food in your fridge with this food type
+                {freezerId != null && freezerId > 0
+                  ? "How many of this food type are in your fridge and freezer"
+                  : "How many food in your fridge with this food type"}
               </span>
               <select
                 name="foodType"
