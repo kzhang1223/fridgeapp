@@ -6,42 +6,35 @@ import { LeftSideBar } from "./components/leftSideBar/LeftSideBar";
 import { RightSideBar } from "./components/rightSideBar/RightSideBar";
 import { ShelfSection } from "./components/ShelfSection";
 import { useFridgeState } from "./hooks/useFridgeState";
+import { useRouter, useSearchParams } from "next/navigation";
 
 export default function FridgeViewPage() {
-  const { shelves, addShelf } = useFridgeState();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const containeridParam = searchParams.get("containerid");
+  const useridParam = searchParams.get("userid");
+
+  const containerid = Number(containeridParam ?? -1); // -1 is invalid containerid
+  const userid = Number(useridParam ?? -1); // -1 is invalid userid
+
+  const { shelves, addShelf } = useFridgeState(containerid);
   const [foodTypes, setFoodTypes] = useState<
     Array<{ name: string; globalid: number }>
   >([]);
   const [counting, setCounting] = useState(false);
-  const [containerid, setContainerID] = useState(0);
   const [foodTypeCount, setFoodTypeCount] = useState(0);
 
-  async function loadContainerID(): Promise<number> {
-    const shelfid = shelves.at(0)?.id ?? 0;
-    if (shelfid === 0) {
-      return 0;
+  useEffect(() => {
+    if (userid == -1) {
+      router.push("/login");
+      return;
     }
 
-    const getResponse = await fetch(`${API_BASE_URL}/v1/shelf/` + shelfid, {
-      method: "GET",
-    });
-
-    const data = (await getResponse.json()) as Array<{
-      shelfid: number;
-      containerid: number;
-    }>;
-    if (!getResponse.ok) {
-      const errorText = await getResponse.text();
-      console.error(
-        "GET /v1/shelf/" + shelfid + " failed:",
-        getResponse.status,
-        errorText,
-      );
-      return 0;
+    if (containerid === -1) {
+      router.push(`/allContainers?userid=${userid}`);
+      return;
     }
-
-    return data[0]?.containerid ?? 0;
-  }
+  }, [userid, containerid, router]);
 
   async function loadFoodTypes(): Promise<
     Array<{ name: string; globalid: number }>
@@ -70,8 +63,6 @@ export default function FridgeViewPage() {
   useEffect(() => {
     async function init() {
       try {
-        const containerIDData = await loadContainerID();
-        setContainerID(containerIDData);
         const types = await loadFoodTypes();
         setFoodTypes(types);
       } catch (e) {
@@ -112,6 +103,10 @@ export default function FridgeViewPage() {
     } finally {
       setCounting(false);
     }
+  }
+
+  if (!userid || !containeridParam) {
+    return null;
   }
 
   return (
