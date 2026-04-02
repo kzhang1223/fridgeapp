@@ -7,7 +7,6 @@ export interface FridgeItem {
 export interface Shelf {
   id: number;
   type: "fridge" | "freezer";
-  items: FridgeItem[];
 }
 
 export interface NewItemFormData {
