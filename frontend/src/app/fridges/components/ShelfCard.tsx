@@ -3,20 +3,21 @@
 import { Plus } from "lucide-react";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { API_BASE_URL } from "../../lib/api";
 import type { Food, FridgeItem, Shelf } from "../types/types";
 import { ItemBadge } from "./ItemBadge";
 
 interface ShelfCardProps {
   shelf: Shelf;
+  containerid: number;
 }
 
-export function ShelfCard({ shelf }: ShelfCardProps) {
+export function ShelfCard({ shelf, containerid }: ShelfCardProps) {
   const router = useRouter();
   const [shelfItems, setShelfItems] = useState<FridgeItem[]>([]);
 
-  async function loadItems(): Promise<FridgeItem[]> {
+  const loadItems = useCallback(async (): Promise<FridgeItem[]> => {
     const foodOnShelfResponse = await fetch(
       `${API_BASE_URL}/v1/food/shelf/` + shelf.id,
       {
@@ -38,7 +39,7 @@ export function ShelfCard({ shelf }: ShelfCardProps) {
     }
 
     return data;
-  }
+  }, [shelf.id]);
 
   async function resetShelf() {
     const itemsData = await loadItems();
@@ -99,7 +100,7 @@ export function ShelfCard({ shelf }: ShelfCardProps) {
       setShelfItems(itemsData);
     }
     void init();
-  }, []);
+  }, [loadItems]);
 
   return (
     <div className="rounded-xl border border-gray-300 bg-white p-4 shadow-sm">
@@ -137,7 +138,9 @@ export function ShelfCard({ shelf }: ShelfCardProps) {
         </form>
         <button
           type="button"
-          onClick={() => router.push("/create-food/" + shelf.id)}
+          onClick={() =>
+            router.push(`/create-food/${shelf.id}?containerid=${containerid}`)
+          }
           aria-label="Add item to this shelf"
           className="flex size-8 shrink-0 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-blue-600 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:outline"
         >
