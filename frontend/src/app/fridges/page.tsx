@@ -17,8 +17,10 @@ export default function FridgeViewPage() {
   const containerid = Number(containeridParam ?? -1); // -1 is invalid containerid
   const userid = Number(useridParam ?? -1); // -1 is invalid userid
 
+  const [freezerId, setFreezerId] = useState<number | null>(null);
+
   const { shelves: fridgeShelves } = useFridgeState(containerid);
-  const { shelves: freezerShelves } = useFridgeState(4); // !!! TODO: Implement freezer shelves. Remove hardcoded containerid.
+  const { shelves: freezerShelves } = useFridgeState(freezerId ?? -1); // -1 is invalid freezerid
 
   const [foodTypes, setFoodTypes] = useState<
     Array<{ name: string; globalid: number }>
@@ -37,6 +39,65 @@ export default function FridgeViewPage() {
       return;
     }
   }, [userid, containerid, router]);
+
+  useEffect(() => {
+    if (userid === -1 || containerid === -1) {
+      setFreezerId(null);
+      return;
+    }
+
+    setFreezerId(null);
+
+    async function loadFreezer(): Promise<void> {
+      try {
+        const response = await fetch(
+          `${API_BASE_URL}/v1/fridge/${containerid}/freezer`,
+          { method: "GET" },
+        );
+
+        if (response.status === 404) {
+          setFreezerId(null);
+          return;
+        }
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error(
+            `GET /v1/fridge/${containerid}/freezer failed:`,
+            response.status,
+            errorText,
+          );
+          setFreezerId(null);
+          return;
+        }
+
+        const data = (await response.json()) as Array<{ freezerid: number }>;
+        if (!Array.isArray(data) || data.length === 0) {
+          setFreezerId(null);
+          return;
+        }
+
+        const first = data[0];
+        if (first === undefined) {
+          setFreezerId(null);
+          return;
+        }
+
+        const id = first.freezerid;
+        if (!Number.isInteger(id) || id <= 0) {
+          setFreezerId(null);
+          return;
+        }
+
+        setFreezerId(id);
+      } catch (error) {
+        console.error(error);
+        setFreezerId(null);
+      }
+    }
+
+    void loadFreezer();
+  }, [containerid, userid]);
 
   async function loadFoodTypes(): Promise<
     Array<{ name: string; globalid: number }>
@@ -158,12 +219,16 @@ export default function FridgeViewPage() {
               shelves={fridgeShelves}
               containerid={containerid}
             />
-            <div className="h-4 w-full rounded-full bg-gray-300 shadow-inner" />
-            <ShelfSection
-              title="Freezer"
-              shelves={freezerShelves} // !!! TODO: Implement freezer shelves. Remove hardcoded containerid.
-              containerid={4} // !!! TODO: Remove hardcoded containerid.
-            />
+            {freezerId != null && freezerId > 0 ? (
+              <>
+                <div className="h-4 w-full rounded-full bg-gray-300 shadow-inner" />
+                <ShelfSection
+                  title="Freezer"
+                  shelves={freezerShelves}
+                  containerid={freezerId}
+                />
+              </>
+            ) : null}
           </div>
         </div>
       </main>
