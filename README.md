@@ -4,8 +4,6 @@ The goal for this project is to create an application to help people keep track 
 
 ## Project Details
 
-Fridge App!!
-
 ### Frontend
 
 Language: `TypeScript`
@@ -23,6 +21,20 @@ Our backend is built on the `Laravel` framework to expose a REST API used by the
 Database: `PostgreSQL`
 
 Our database of choice is `PostgreSQL`.
+
+## Running this project for grading
+
+### System Requirements
+- Docker
+  - you can install Docker Desktop [here](https://docs.docker.com/desktop/setup/install/windows-install/)
+
+### Running the project
+Once Docker is installed, follow these steps:
+- `cd` to the root of this project directory on a command line with access to the `docker` command.
+- run `docker compose up -d`
+- visit `http://localhost:9876` on your browser to access the project
+
+Done! That's it
 
 ## Development Instructions
 
