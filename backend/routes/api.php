@@ -46,11 +46,13 @@ Route::prefix('v1')->group(
         Route::get('/users/{id}', [UsersController::class, 'show']);
         Route::post('/users', [UsersController::class, 'store']);
         Route::patch('/users/{id}', [UsersController::class, 'update']);
-        Route::delete('/users/{id}', [UsersController::class, 'destroy']);
+        Route::delete('/users/{id}', [UsersController::class, 'destroy'])->whereNumber('id');
         Route::get('/users/{containerid}/allshelves', [UserShelvesController::class, 'usersWhoOwnAllShelves']);
+        Route::get('/containers/{containerId}/shelf-owners', [UserShelvesController::class, 'containerShelfOwners']);
         Route::get('/users/{id}/fridges', [UserFridgesController::class, 'show']);
         Route::get('/users/{id}/shelves', [UserShelvesController::class, 'show']);
         Route::post('/users/shelves', [UserShelvesController::class, 'store']);
+        Route::delete('/users/shelves', [UserShelvesController::class, 'destroy']);
         Route::post('/users/{userId}/containers/{containerId}/shelves', [UserContainerShelvesController::class, 'store']);
         Route::post('/users/{id}/containers', [UserContainersController::class, 'store']);
     }
@@ -117,6 +119,7 @@ Route::prefix('v1')->group(
 Route::prefix('v1')->group(
     function () {
         Route::get('/shelf/{id}', [ShelfController::class, 'show']);
+        Route::get('/shelf/{shelfId}/users', [UserShelvesController::class, 'shelfOwners']);
         Route::post('/shelf', [ShelfController::class, 'store']);
         Route::delete('/shelf', [ShelfController::class, 'destroy']);
         Route::patch('/shelf', [ShelfController::class, 'update']);
