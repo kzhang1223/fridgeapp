@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Plus, X } from "lucide-react";
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -11,11 +11,38 @@ import { ItemBadge } from "./ItemBadge";
 interface ShelfCardProps {
   shelf: Shelf;
   containerid: number;
+  onDelete: () => void;
 }
 
-export function ShelfCard({ shelf, containerid }: ShelfCardProps) {
+export function ShelfCard({ shelf, containerid, onDelete }: ShelfCardProps) {
   const router = useRouter();
   const [shelfItems, setShelfItems] = useState<FridgeItem[]>([]);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  async function handleDelete(): Promise<void> {
+    setIsDeleting(true);
+    try {
+      const response = await fetch(`${API_BASE_URL}/v1/shelf`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ shelfid: shelf.id }),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error(
+          `DELETE /v1/shelf (shelfid=${shelf.id}) failed:`,
+          response.status,
+          errorText,
+        );
+        return;
+      }
+
+      onDelete();
+    } finally {
+      setIsDeleting(false);
+    }
+  }
 
   const loadItems = useCallback(async (): Promise<FridgeItem[]> => {
     const foodOnShelfResponse = await fetch(
@@ -136,6 +163,20 @@ export function ShelfCard({ shelf, containerid }: ShelfCardProps) {
             </button>
           </div>
         </form>
+        <button
+          type="button"
+          onClick={() => void handleDelete()}
+          disabled={isDeleting || shelfItems.length > 0}
+          title={
+            shelfItems.length > 0
+              ? "Remove all food from this shelf before deleting it"
+              : "Delete this shelf"
+          }
+          aria-label="Delete this shelf"
+          className="flex size-8 shrink-0 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-red-50 hover:text-red-500 focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:outline disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <X size={20} aria-hidden />
+        </button>
         <button
           type="button"
           onClick={() =>
