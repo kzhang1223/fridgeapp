@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Actions\CreateShelfOwnedByUser;
-use App\Http\Requests\StoreUserContainerShelfRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
 
 class UserContainerShelvesController extends Controller
 {
@@ -19,7 +19,7 @@ class UserContainerShelvesController extends Controller
      * @example POST /api/v1/users/3/containers/7/shelves
      * @example {"shelfsize": 10, "datelastcleaned": "2026-01-01", "isshared": true}
      */
-    public function store(StoreUserContainerShelfRequest $request, int $userId, int $containerId): JsonResponse
+    public function store(Request $request, int $userId, int $containerId): JsonResponse
     {
         if (! DB::table('users')->where('userid', $userId)->exists()) {
             return new JsonResponse(['error' => 'User not found'], 404);
