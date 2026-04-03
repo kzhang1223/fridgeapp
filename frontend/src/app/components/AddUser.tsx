@@ -13,6 +13,8 @@ interface Filter {
 export default function InputIDForm() {
   const searchParams = useSearchParams();
   const containerid = searchParams.get("containerid");
+  const [shelves, setShelves] = useState<Array<{ shelfid: number }>>([]);
+  const [selectedShelfId, setSelectedShelfId] = useState<string>("");
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadingSave, setLoadingSave] = useState(false);
@@ -41,43 +43,70 @@ export default function InputIDForm() {
     setFirstFilter(true);
   }, [fetchUsers]);
 
-  async function handleSave(e: React.FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    if (!containerid) {
+      return;
+    }
+
+    async function loadShelves(): Promise<void> {
+      try {
+        const response = await fetch(
+          `${API_BASE_URL}/v1/fridge/${containerid}/shelves`,
+        );
+
+        if (response.status === 404) {
+          setShelves([]);
+          return;
+        }
+
+        if (!response.ok) {
+          console.error("GET /v1/fridge/{containerid}/shelves failed:");
+          return;
+        }
+
+        const data = (await response.json()) as Array<{
+          fridgeid: number;
+          shelfid: number;
+        }>;
+        setShelves(data.map((shelf) => ({ shelfid: shelf.shelfid })));
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    void loadShelves();
+  }, [containerid]);
+
+  async function handleSave(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     if (loadingSave) return;
     const form = e.currentTarget;
     const userId = (form.elements.namedItem("users") as HTMLSelectElement)
       .value;
-    if (!userId) {
-      alert("Please select a user");
+    if (!userId || !selectedShelfId || !containerid) {
+      alert("Please select a user and a shelf");
       return;
     }
     setLoadingSave(true);
 
-    const body: Record<string, unknown> =
-      //TODO: update when needed
-      {
-        containerid: containerid,
-      };
-
     let response: Response | null = null;
     try {
-      response = await fetch(`${API_BASE_URL}/v1/users/${userId}/containers`, {
-        //TODO: update when needed
+      response = await fetch(`${API_BASE_URL}/v1/users/shelves`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify({
+          shelfid: Number(selectedShelfId),
+          containerid: Number(containerid),
+          userid: Number(userId),
+        }),
       });
     } catch {
       return;
     } finally {
       if (response?.ok) {
         form.reset();
-        console.log(
-          "POST /v1/users/${userId}/containers succeeded:",
-          response.status,
-          body,
-        );
-        window.confirm("User Added!");
+        setSelectedShelfId("");
+        window.confirm("User added to shelf!");
       }
       setLoadingSave(false);
     }
@@ -205,8 +234,25 @@ export default function InputIDForm() {
       >
         <div className="flex flex-col gap-1">
           <span className="mb-1 text-sm font-medium text-gray-700">
-            Add User to Fridge/Freezer
+            Add User to Shelf
           </span>
+          <select
+            name="shelf"
+            required
+            value={selectedShelfId}
+            onChange={(e) => setSelectedShelfId(e.target.value)}
+            className="rounded-lg border border-gray-300 px-4 py-2 text-sm focus:ring-2 focus:ring-blue-400 focus:outline-none"
+          >
+            <option value="">Select Shelf</option>
+            {shelves.map((shelf) => (
+              <option key={shelf.shelfid} value={shelf.shelfid}>
+                Shelf {shelf.shelfid}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-col gap-1">
+          <span className="mb-1 text-sm font-medium text-gray-700">User</span>
           <select
             name="users"
             required
