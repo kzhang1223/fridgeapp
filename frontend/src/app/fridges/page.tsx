@@ -31,8 +31,10 @@ export default function FridgeViewPage() {
 
   const [freezerId, setFreezerId] = useState<number | null>(null);
 
-  const { shelves: fridgeShelves } = useFridgeState(containerid);
-  const { shelves: freezerShelves } = useFridgeState(freezerId ?? -1); // -1 is invalid freezerid
+  const { shelves: fridgeShelves, refreshShelves: refreshFridgeShelves } =
+    useFridgeState(containerid);
+  const { shelves: freezerShelves, refreshShelves: refreshFreezerShelves } =
+    useFridgeState(freezerId ?? -1); // -1 is invalid freezerid
 
   const [foodTypes, setFoodTypes] = useState<
     Array<{ name: string; globalid: number }>
@@ -266,6 +268,8 @@ export default function FridgeViewPage() {
               title="Fridge"
               shelves={fridgeShelves}
               containerid={containerid}
+              userid={userid}
+              onShelfChanged={refreshFridgeShelves}
             />
             {freezerId != null && freezerId > 0 ? (
               <>
@@ -274,6 +278,8 @@ export default function FridgeViewPage() {
                   title="Freezer"
                   shelves={freezerShelves}
                   containerid={freezerId}
+                  userid={userid}
+                  onShelfChanged={refreshFreezerShelves}
                 />
               </>
             ) : null}
