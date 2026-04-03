@@ -309,4 +309,20 @@ class RecipesController extends Controller
 
         return true;
     }
+
+    public function countNumberOfMealType(string $mealtype): JsonResponse {
+        $data = DB::select(
+            'SELECT mealtype, COUNT(recipeid)
+            FROM Recipes 
+            GROUP BY mealtype
+            HAVING mealtype = ?',
+            [$mealtype]
+        );
+
+        if (count($data) !== 1) {
+            return new JsonResponse(['error' => 'Count not found'], 404);
+        }
+
+        return new JsonResponse($data);
+    }
 }
