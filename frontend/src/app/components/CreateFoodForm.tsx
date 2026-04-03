@@ -185,12 +185,14 @@ export default function CreateFoodForm() {
     <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
       <form onSubmit={handleSave} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <span className="mb-1 text-gray-700">Name</span>
+          <span className="mb-1 text-gray-700">Name*</span>
           <label htmlFor="rename-food-type-id" className="sr-only">
             Name*
           </label>
           <input
             id="create-food-name"
+            minLength={1}
+            maxLength={20}
             type="text"
             name="name"
             placeholder="Name for your food"
@@ -198,7 +200,7 @@ export default function CreateFoodForm() {
           />
         </div>
         <div className="flex flex-col gap-1">
-          <span className="mb-1 text-gray-700">Date Put In</span>
+          <span className="mb-1 text-gray-700">Date Put In*</span>
           <label htmlFor="date-put-in" className="sr-only">
             Date Put In*
           </label>
@@ -210,9 +212,9 @@ export default function CreateFoodForm() {
           />
         </div>
         <div className="flex flex-col gap-1">
-          <span className="mb-1 text-gray-700">Expiration Date</span>
+          <span className="mb-1 text-gray-700">Expiration Date*</span>
           <label htmlFor="expiration-date" className="sr-only">
-            Expiration Date
+            Expiration Date*
           </label>
           <input
             id="expiration-date"
