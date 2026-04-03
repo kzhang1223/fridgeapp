@@ -3,8 +3,18 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { User } from "./lib/User";
 import type { RegisterFormData } from "./types/RegisterFormData";
+import { API_BASE_URL } from "../lib/api";
+import { useRouter, useSearchParams } from "next/navigation";
+import BackButton from "../components/BackButton";
+
+function isBlank(value: string): boolean {
+    return value.trim() === "";
+  }
 
 export default function RegisterPage() {
+    const [error, setError] = useState<string | null>(null);
+    const [statusMessage, setStatusMessage] = useState<string | null>(null);
+    const [statusError, setStatusError] = useState<string | null>(null);
   const [formData, setFormData] = useState<RegisterFormData>({
     username: "",
     firstName: "",
@@ -16,9 +26,74 @@ export default function RegisterPage() {
   const user = useRef<User>(new User());
 
   async function handleRegister(e: React.SubmitEvent<HTMLFormElement>) {
+    
     e.preventDefault();
-    await user.current.login(formData);
+    
+    setError(null);
+    const form = e.currentTarget;
+    const username = (form.elements.namedItem("username") as HTMLInputElement).value;
+    const firstname = (form.elements.namedItem("firstname") as HTMLInputElement).value;
+    const lastname = (form.elements.namedItem("lastname") as HTMLInputElement).value;
+    const address = (form.elements.namedItem("address") as HTMLInputElement).value;
+    const color = (form.elements.namedItem("color") as HTMLInputElement).value;
+    
+    if (isBlank(username)) {
+        window.alert("Username is required.");
+        return;
+      }
+
+      if (isBlank(firstname)) {
+        window.alert("Username is required.");
+        return;
+      }
+
+      if (isBlank(lastname)) {
+        window.alert("Lastname is required.");
+        return;
+      }
+
+      if (isBlank(address)) {
+        window.alert("Address is required.");
+        return;
+      }
+      console.log("SUBMIT CLICKED");
+      const body: Record<string, unknown> = {
+        username: username,
+        firstName: firstname,
+        lastName: lastname,
+        address: address,
+        color: color,
+      };
+
+      try {
+
+        const response = await fetch(`${API_BASE_URL}/v1/users`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+
+        const getResponse = await fetch(
+            `${API_BASE_URL}/v1/users/${username}`,
+            {
+              method: "GET",
+            },
+          );
+        if (!response.ok) {
+            if (response.status == 409) {
+            window.alert("Username already taken.");
+            } else {
+            window.alert("Network error while saving user.");
+            }
+            return;
+        }
+    
+          form.reset();
+         window.alert("User saved. Go back to login page");
+  }catch {
+    setStatusError("Network error while saving user.");
   }
+}
 
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-10">
@@ -28,6 +103,7 @@ export default function RegisterPage() {
         </h1>
 
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+            
           <p className="mb-4 text-lg font-semibold text-gray-700">
             Create an account
           </p>
@@ -41,7 +117,7 @@ export default function RegisterPage() {
                 htmlFor="username"
                 className="text-sm font-medium text-gray-700"
               >
-                Username
+                Username*
               </label>
               <input
                 id="username"
@@ -62,14 +138,14 @@ export default function RegisterPage() {
                 htmlFor="firstName"
                 className="text-sm font-medium text-gray-700"
               >
-                First Name
+                First Name*
               </label>
               <input
-                id="firstName"
+                id="firstname"
                 minLength={1}
                 maxLength={20}
                 type="text"
-                name="firstName"
+                name="firstname"
                 placeholder="First Name"
                 className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm focus:ring-2 focus:ring-blue-400 focus:outline-none"
                 value={formData.firstName}
@@ -83,14 +159,14 @@ export default function RegisterPage() {
                 htmlFor="lastName"
                 className="text-sm font-medium text-gray-700"
               >
-                Last Name
+                Last Name*
               </label>
               <input
-                id="lastName"
+                id="lastname"
                 minLength={1}
                 maxLength={20}
                 type="text"
-                name="lastName"
+                name="lastname"
                 placeholder="Last Name"
                 className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm focus:ring-2 focus:ring-blue-400 focus:outline-none"
                 value={formData.lastName}
@@ -104,7 +180,7 @@ export default function RegisterPage() {
                 htmlFor="address"
                 className="text-sm font-medium text-gray-700"
               >
-                Address
+                Address*
               </label>
               <input
                 id="address"
@@ -156,6 +232,8 @@ export default function RegisterPage() {
             Login
           </Link>
         </p>
+
+        <BackButton />
       </div>
     </div>
   );

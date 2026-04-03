@@ -117,6 +117,40 @@ class UsersController extends Controller
         return new JsonResponse($data);
     }
 
+     /** 
+     * Get a user from database and return them.
+     * 
+     * User is specified by id
+     * If no user is found, return a 404 response with the error message "User not found".
+     * If id is in an invalid format Laravel will throw 500 error.
+     * Else return a 200 response with the user data.
+     * 
+     * @param int $id The id of a user
+     * @return JsonResponse A JSON object of user's data 
+     * @example `{id:1, username:'JohnDoe', color:'#000000', firstname:'John', lastname:'Doe', address:'555 2nd St, Anytown, USA'}`
+     * 
+     * @example GET /api/v1/users/1
+     */
+    public function getId($username): JsonResponse
+    {
+        $data = DB::select(
+            'SELECT UserID,
+                Color,
+                Username,
+                FirstName,
+                LastName,
+                Address 
+                FROM Users WHERE username = ?',
+            [$username]
+        );
+
+        if (count($data) !== 1) {
+            return new JsonResponse(["error" => "User not found"], 404);
+        }
+
+        return new JsonResponse($data);
+    }
+
     /** 
      * Get user(s) from database based off filter inputs
      * 
