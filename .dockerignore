@@ -1,0 +1,8 @@
+ backend/vendor
+backend/.env
+backend/.env.testing
+frontend/node_modules
+frontend/.next
+.devcontainer
+.git
+.cursor
