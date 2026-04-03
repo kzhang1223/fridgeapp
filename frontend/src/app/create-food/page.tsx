@@ -1,4 +1,4 @@
-import BackButtonToFridge from "../components/BackButtonToFridge";
+import BackButton from "../components/BackButton";
 import CreateFoodForm from "../components/CreateFoodForm";
 
 export default function CreateFoodPage() {
@@ -10,7 +10,7 @@ export default function CreateFoodPage() {
         </h1>
         <CreateFoodForm />
         <div className="mt-4 flex justify-center">
-          <BackButtonToFridge />
+          <BackButton />
         </div>
       </div>
     </main>

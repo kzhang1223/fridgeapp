@@ -2,23 +2,24 @@ DROP TABLE IF EXISTS OwnsShelf CASCADE;
 DROP TABLE IF EXISTS PartOf CASCADE;
 DROP TABLE IF EXISTS Food2 CASCADE;
 DROP TABLE IF EXISTS SellFood CASCADE;
-DROP TABLE IF EXISTS FoodPromotion CASCADE;
 DROP TABLE IF EXISTS Shelf CASCADE;
 DROP TABLE IF EXISTS Freezer CASCADE;
 DROP TABLE IF EXISTS Fridge CASCADE;
+DROP TABLE IF EXISTS FridgeGroup CASCADE;
 DROP TABLE IF EXISTS Container CASCADE;
 DROP TABLE IF EXISTS Food1 CASCADE;
 DROP TABLE IF EXISTS Recipes CASCADE;
 DROP TABLE IF EXISTS Users CASCADE;
 DROP TABLE IF EXISTS FoodType CASCADE;
+DROP TABLE IF EXISTS FoodPromotions CASCADE;
 DROP TABLE IF EXISTS Stores CASCADE;
 CREATE TABLE Stores (
+    StoreID INTEGER GENERATED ALWAYS AS IDENTITY,
     Name VARCHAR,
     Address VARCHAR,
     Hours VARCHAR,
-    Distance DOUBLE PRECISION,
     Type VARCHAR,
-    PRIMARY KEY (Name, Address)
+    PRIMARY KEY (StoreID)
 );
 CREATE TABLE FoodType (
     GlobalID INTEGER PRIMARY KEY,
@@ -27,25 +28,23 @@ CREATE TABLE FoodType (
     IsPerishable BOOLEAN
 );
 CREATE TABLE SellFood (
-    Name VARCHAR,
-    Address VARCHAR,
+    StoreID INTEGER,
     GlobalID INTEGER,
     price DOUBLE PRECISION,
-    PRIMARY KEY (Name, Address, GlobalID),
-    FOREIGN KEY (Name, Address) REFERENCES Stores(Name, Address) ON DELETE CASCADE ON UPDATE CASCADE,
+    PRIMARY KEY (StoreID, GlobalID),
+    FOREIGN KEY (StoreID) REFERENCES Stores(StoreID) ON DELETE CASCADE ON UPDATE CASCADE,
     FOREIGN KEY (GlobalID) REFERENCES FoodType(GlobalID) ON DELETE CASCADE ON UPDATE CASCADE
 );
-CREATE TABLE FoodPromotion (
-    ID INTEGER,
-    Label VARCHAR,
-    Discount VARCHAR,
-    StartDate DATE,
-    EndDate DATE,
-    Name VARCHAR NOT NULL,
-    Address VARCHAR NOT NULL,
+CREATE TABLE FoodPromotions (
+    ID INTEGER GENERATED ALWAYS AS IDENTITY,
+    Label VARCHAR NOT NULL,
+    Discount INTEGER NOT NULL,
+    StartDate DATE NOT NULL,
+    EndDate DATE NOT NULL,
+    StoreID INTEGER NOT NULL,
     GlobalID INTEGER NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (Name, Address) REFERENCES Stores (Name, Address) ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (StoreID) REFERENCES Stores(StoreID) ON DELETE CASCADE ON UPDATE CASCADE,
     FOREIGN KEY (GlobalID) REFERENCES FoodType(GlobalID) ON DELETE CASCADE ON UPDATE CASCADE
 );
 CREATE TABLE Food1 (
@@ -55,7 +54,7 @@ CREATE TABLE Food1 (
 );
 -- Created Parent for Freezer and Fridge because SHELF can't reference both
 CREATE TABLE Container (
-    ContainerID INTEGER PRIMARY KEY,
+    ContainerID INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     URL VARCHAR,
     Name VARCHAR,
     DateLastCleaned DATE,
@@ -71,8 +70,15 @@ CREATE TABLE Fridge (
     LastDateWaterFilterSwapped DATE,
     FOREIGN KEY (ContainerID) REFERENCES Container(ContainerID) ON DELETE CASCADE ON UPDATE CASCADE
 );
+CREATE TABLE FridgeGroup (
+    FridgeID INTEGER NOT NULL,
+    FreezerID INTEGER,
+    PRIMARY KEY (FridgeID),
+    FOREIGN KEY (FridgeID) REFERENCES Fridge(ContainerID),
+    FOREIGN KEY (FreezerID) REFERENCES Freezer(ContainerID)
+);
 CREATE TABLE Shelf (
-    ShelfID INTEGER,
+    ShelfID INTEGER GENERATED ALWAYS AS IDENTITY,
     ContainerID INTEGER,
     ShelfSize INTEGER,
     DateLastCleaned DATE,
@@ -95,7 +101,7 @@ CREATE TABLE Food2 (
     FOREIGN KEY (ShelfID, ContainerID) REFERENCES Shelf(ShelfID, ContainerID) ON DELETE CASCADE ON UPDATE CASCADE
 );
 CREATE TABLE Recipes (
-    RecipeID INTEGER PRIMARY KEY,
+    RecipeID INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     MealType VARCHAR,
     Name VARCHAR,
     PrepTime INTEGER,
@@ -143,52 +149,46 @@ VALUES (1, 'Whole Milk', 'Dairy', true),
         'Vegetable',
         false
     );
-INSERT INTO Stores (Name, Address, Hours, Distance, Type)
+INSERT INTO Stores (Name, Address, Hours, Type)
 VALUES (
         'Walmart',
         '1234 Main St, Vancouver',
         '7:00am-11:00pm',
-        1.5,
         'Grocery'
     ),
     (
         'Safeway',
         '456 Oak Ave, Vancouver',
         '6:00am-12:00am',
-        3.2,
         'Grocery'
     ),
     (
         'Costco',
         '789 Costco Way, Burnaby',
         '10:00am-8:00pm',
-        7.8,
         'Wholesale'
     ),
     (
         '7-Eleven',
         '101 Corner St, Vancouver',
         '12:00am-11:59pm',
-        0.3,
         'Convenience'
     ),
     (
         'FreshCo',
         '202 Market Blvd, Vancouver',
         '8:00am-10:00pm',
-        2.1,
         'Grocery'
     );
 INSERT INTO Food1 (ExpirationDate, Spoiled)
 VALUES ('2025-12-01', true),
-    ('2026-03-12', false),
+    ('2026-03-12', true),
     ('2026-04-15', false),
     ('2026-06-30', false),
     ('2026-08-20', false),
     ('2027-01-15', false),
     ('2027-06-01', false);
 INSERT INTO Container (
-        ContainerID,
         URL,
         Name,
         DateLastCleaned,
@@ -196,7 +196,6 @@ INSERT INTO Container (
         ContainerType
     )
 VALUES (
-        1,
         'http://example.com/fridge1',
         'Main Kitchen Fridge',
         '2026-01-15',
@@ -204,7 +203,6 @@ VALUES (
         'Fridge'
     ),
     (
-        2,
         'http://example.com/fridge2',
         'Garage Fridge',
         '2025-11-20',
@@ -212,7 +210,6 @@ VALUES (
         'Fridge'
     ),
     (
-        3,
         'http://example.com/fridge3',
         'Mini Fridge',
         '2026-02-01',
@@ -220,7 +217,6 @@ VALUES (
         'Fridge'
     ),
     (
-        4,
         'http://example.com/fridge4',
         'Office Fridge',
         '2026-01-05',
@@ -228,7 +224,6 @@ VALUES (
         'Fridge'
     ),
     (
-        5,
         'http://example.com/fridge5',
         'Basement Fridge',
         '2025-12-10',
@@ -236,7 +231,6 @@ VALUES (
         'Fridge'
     ),
     (
-        6,
         'http://example.com/freezer1',
         'Kitchen Freezer',
         '2026-01-15',
@@ -244,7 +238,6 @@ VALUES (
         'Freezer'
     ),
     (
-        7,
         'http://example.com/freezer2',
         'Chest Freezer',
         '2025-10-01',
@@ -252,7 +245,6 @@ VALUES (
         'Freezer'
     ),
     (
-        8,
         'http://example.com/freezer3',
         'Garage Freezer',
         '2025-12-15',
@@ -260,7 +252,6 @@ VALUES (
         'Freezer'
     ),
     (
-        9,
         'http://example.com/freezer4',
         'Mini Freezer',
         '2026-02-20',
@@ -268,7 +259,6 @@ VALUES (
         'Freezer'
     ),
     (
-        10,
         'http://example.com/freezer5',
         'Deep Freeze',
         '2025-09-01',
@@ -278,105 +268,111 @@ VALUES (
 INSERT INTO Freezer (ContainerID)
 VALUES (6),
     (7),
-    (8),
-    (9),
-    (10);
+    (8);
 INSERT INTO Fridge (ContainerID, LastDateWaterFilterSwapped)
 VALUES (1, '2025-06-01'),
     (2, '2024-12-01'),
     (3, '2025-09-15'),
     (4, '2025-03-01'),
     (5, '2024-06-01');
-INSERT INTO SellFood (Name, Address, GlobalID, price)
-VALUES ('Walmart', '1234 Main St, Vancouver', 1, 4.99),
-    ('Walmart', '1234 Main St, Vancouver', 2, 5.49),
-    ('Walmart', '1234 Main St, Vancouver', 3, 9.99),
-    ('Safeway', '456 Oak Ave, Vancouver', 1, 5.29),
-    ('Safeway', '456 Oak Ave, Vancouver', 8, 3.99),
-    ('Costco', '789 Costco Way, Burnaby', 6, 12.99),
-    ('Costco', '789 Costco Way, Burnaby', 7, 8.99),
-    ('FreshCo', '202 Market Blvd, Vancouver', 4, 2.99),
-    (
-        'FreshCo',
-        '202 Market Blvd, Vancouver',
-        10,
-        1.99
-    ),
-    ('7-Eleven', '101 Corner St, Vancouver', 8, 4.49);
-INSERT INTO FoodPromotion (
-        ID,
+INSERT INTO FridgeGroup (FridgeID, FreezerID)
+VALUES (1, NULL),
+    (2, 6),
+    (3, 7),
+    (4, NULL),
+    (5, 8);
+INSERT INTO SellFood (StoreID, GlobalID, price)
+VALUES (1, 1, 4.99),
+    (1, 2, 5.49),
+    (1, 3, 9.99),
+    (2, 1, 5.29),
+    (2, 8, 3.99),
+    (3, 6, 12.99),
+    (3, 7, 8.99),
+    (4, 4, 2.99),
+    (4, 10, 1.99),
+    (5, 8, 4.49);
+INSERT INTO FoodPromotions (
         Label,
         Discount,
         StartDate,
         EndDate,
-        Name,
-        Address,
+        StoreID,
         GlobalID
     )
 VALUES (
-        1,
         'Spring Sale',
-        '20%',
+        5,
         '2026-03-01',
         '2026-03-31',
-        'Walmart',
-        '1234 Main St, Vancouver',
+        1,
         1
     ),
     (
-        2,
-        'Easter Deal',
-        '15%',
-        '2026-03-25',
-        '2026-04-05',
-        'Safeway',
-        '456 Oak Ave, Vancouver',
-        2
-    ),
-    (
-        3,
-        'Bulk Buy',
-        '10%',
+        'Spring Cleaning',
+        30,
         '2026-03-01',
-        '2026-05-01',
-        'Costco',
-        '789 Costco Way, Burnaby',
-        6
-    ),
-    (
-        4,
-        'Fresh Week',
-        '25%',
-        '2026-03-06',
-        '2026-03-12',
-        'FreshCo',
-        '202 Market Blvd, Vancouver',
+        '2026-03-25',
+        5,
         4
     ),
     (
-        5,
+        'Deal Deal Deal',
+        30,
+        '2026-03-03',
+        '2026-03-22',
+        3,
+        2
+    ),
+    (
+        'Easter Deal',
+        15,
+        '2026-03-25',
+        '2026-04-05',
+        2,
+        2
+    ),
+    (
+        'Bulk Buy',
+        10,
+        '2026-03-01',
+        '2026-05-01',
+        3,
+        6
+    ),
+    (
+        'Fresh Week',
+        25,
+        '2026-03-06',
+        '2026-03-12',
+        4,
+        4
+    ),
+    (
         'Weekend Special',
-        '30%',
+        30,
         '2026-03-07',
         '2026-03-08',
-        'Safeway',
-        '456 Oak Ave, Vancouver',
+        2,
         8
     );
 INSERT INTO Shelf (
-        ShelfID,
         ContainerID,
         ShelfSize,
         DateLastCleaned,
         IsShared
     )
-VALUES (1, 1, 30, '2026-02-01', true),
-    (2, 1, 25, '2026-01-15', false),
-    (3, 1, 20, '2026-01-15', false),
-    (1, 2, 30, '2025-12-01', false),
-    (1, 6, 40, '2026-01-20', true),
-    (2, 6, 35, '2026-01-20', false),
-    (1, 7, 50, '2025-11-01', false);
+VALUES (1, 30, '2026-02-01', true),
+    (1, 25, '2026-01-15', false),
+    (1, 20, '2026-01-15', false),
+    (2, 30, '2025-12-01', false),
+    (2, 40, '2026-01-20', true),
+    (3, 35, '2026-01-20', false),
+    (4, 50, '2025-11-01', false),
+    (4, 20, '2025-11-01', false),
+    (6, 20, '2025-11-01', false),
+    (7, 20, '2025-11-01', false),
+    (8, 20, '2025-11-01', false);
 INSERT INTO Food2 (
         ExpirationDate,
         IsShared,
@@ -413,7 +409,7 @@ VALUES (
         'Cheddar Cheese',
         1,
         5,
-        3,
+        1,
         1,
         '2026-02-15'
     ),
@@ -423,8 +419,8 @@ VALUES (
         'Chicken Breast',
         2,
         3,
-        1,
         2,
+        1,
         '2025-11-20'
     ),
     (
@@ -433,8 +429,8 @@ VALUES (
         'Frozen Pizza',
         3,
         6,
+        2,
         1,
-        6,
         '2026-02-10'
     ),
     (
@@ -444,7 +440,7 @@ VALUES (
         2,
         7,
         2,
-        6,
+        1,
         '2026-01-05'
     ),
     (
@@ -458,17 +454,16 @@ VALUES (
         '2026-03-03'
     );
 INSERT INTO Recipes (
-        RecipeID,
         MealType,
         Name,
         PrepTime,
         HowManyItFeeds
     )
-VALUES (1, 'Breakfast', 'Classic Omelette', 10, 2),
-    (2, 'Lunch', 'Caesar Salad', 15, 4),
-    (3, 'Dinner', 'Chicken Stir Fry', 25, 3),
-    (4, 'Breakfast', 'Blueberry Smoothie', 5, 2),
-    (5, 'Lunch', 'Grilled Cheese Sandwich', 10, 1);
+VALUES ('Breakfast', 'Classic Omelette', 10, 2),
+    ('Lunch', 'Caesar Salad', 15, 4),
+    ('Dinner', 'Chicken Stir Fry', 25, 3),
+    ('Breakfast', 'Blueberry Smoothie', 5, 2),
+    ('Lunch', 'Grilled Cheese Sandwich', 10, 1);
 INSERT INTO PartOf (RecipeID, GlobalID, QuantityNeeded)
 VALUES (1, 2, 3.0),
     (1, 9, 1.0),
@@ -524,8 +519,16 @@ VALUES (
 INSERT INTO OwnsShelf (ShelfID, ContainerID, UserID)
 VALUES (1, 1, 1),
     (2, 1, 1),
+    (3, 1, 1),
     (3, 1, 2),
-    (1, 2, 3),
-    (1, 6, 4),
-    (2, 6, 5),
-    (1, 7, 4);
+    (2, 1, 2),
+    (1, 1, 2),
+    (4, 2, 3),
+    (5, 2, 3),
+    (5, 2, 4),
+    (6, 3, 5),
+    (7, 4, 4),
+    (8, 4, 2),
+    (9, 6, 2),
+    (10, 7, 2),
+    (11, 8, 2);

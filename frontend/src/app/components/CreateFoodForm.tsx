@@ -1,17 +1,28 @@
 "use client";
 
+import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { API_BASE_URL } from "../lib/api";
 
 export default function CreateFoodForm() {
   const [foodTypes, setFoodTypes] = useState<string[]>([]);
+  const params = useParams();
+  const searchParams = useSearchParams();
+  const shelfid = Number(params.shelfid);
+  const containerid = Number(searchParams.get("containerid"));
+  const [loading, setLoading] = useState<boolean>(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [statusError, setStatusError] = useState<string | null>(null);
 
   async function loadFoodTypes(): Promise<string[]> {
     const getAllResponse = await fetch(`${API_BASE_URL}/v1/food-types`, {
       method: "GET",
     });
 
-    const data = (await getAllResponse.json()) as Array<{ name: string }>;
+    const data = (await getAllResponse.json()) as Array<{
+      name: string;
+      globalid: number;
+    }>;
     if (!getAllResponse.ok) {
       const errorText = await getAllResponse.text();
       console.error(
@@ -43,6 +54,8 @@ export default function CreateFoodForm() {
   async function handleSave(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
+    setStatusMessage(null);
+    setStatusError(null);
 
     const name = (form.elements.namedItem("name") as HTMLInputElement).value;
     const datePutIn = (form.elements.namedItem("datePutIn") as HTMLInputElement)
@@ -56,6 +69,28 @@ export default function CreateFoodForm() {
       .value;
     const foodType = (form.elements.namedItem("foodType") as HTMLSelectElement)
       .value;
+
+    if (
+      name == "" ||
+      datePutIn == "" ||
+      foodType == "blank" ||
+      expirationDate == ""
+    ) {
+      setStatusError(
+        "Missing Name, Date Put In, Food Type or Expiration Date.",
+      );
+      return;
+    }
+    if (!Number.isInteger(shelfid) || shelfid <= 0) {
+      setStatusError("Invalid shelf selected.");
+      return;
+    }
+    if (!Number.isInteger(containerid) || containerid <= 0) {
+      setStatusError("Invalid container selected.");
+      return;
+    }
+
+    setLoading(true);
     const body: Record<string, unknown> = {
       expirationdate: null,
       spoiled: null,
@@ -63,8 +98,8 @@ export default function CreateFoodForm() {
       name: name,
       quantity: null,
       globalid: 1,
-      shelfid: 1,
-      containerid: 1,
+      shelfid: shelfid,
+      containerid: containerid,
       dateputin: datePutIn,
     };
 
@@ -85,45 +120,64 @@ export default function CreateFoodForm() {
       body.quantity = Number(quantity);
     }
 
-    const getResponse = await fetch(
-      `${API_BASE_URL}/v1/food-types/${foodType}`,
-      {
-        method: "GET",
-      },
-    );
+    try {
+      const getResponse = await fetch(
+        `${API_BASE_URL}/v1/food-types/${foodType}`,
+        {
+          method: "GET",
+        },
+      );
+      const data = (await getResponse.json()) as Array<{ globalid: number }>;
 
-    const data = (await getResponse.json()) as Array<{ globalid: number }>;
-    let errorText = "";
-    if (!getResponse.ok) {
-      errorText = await getResponse.text();
-      console.error(
-        "GET /v1/food-types/${foodType} failed:",
-        getResponse.status,
-        errorText,
-      );
-    } else {
-      console.log(
-        "GET /v1/food-types/${foodType} succeeded:",
-        getResponse.status,
-        data,
-      );
+      if (!getResponse.ok) {
+        setStatusError("Unable to get selected food type.");
+        return;
+      }
+
       const foodTypeData = data[0]?.globalid;
+      if (!foodTypeData) {
+        setStatusError("Selected food type is invalid.");
+        return;
+      }
       body.globalid = foodTypeData;
+    } catch {
+      setStatusError("Error while getting food type.");
+      return;
     }
 
-    const response = await fetch(`${API_BASE_URL}/v1/food`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
+    try {
+      const response = await fetch(`${API_BASE_URL}/v1/food`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
 
-    form.reset();
+      let payload: {
+        error?: string;
+        message?: string;
+        foodid?: number;
+      } | null = null;
+      try {
+        payload = (await response.json()) as {
+          error?: string;
+          message?: string;
+          foodid?: number;
+        };
+      } catch {
+        payload = null;
+      }
 
-    if (!response.ok) {
-      return;
-    } else {
-      console.log("POST /v1/food succeeded:", response.status, body);
-      return;
+      if (!response.ok || payload?.error || !payload?.foodid) {
+        setStatusError(payload?.error ?? "Failed to save food.");
+        return;
+      }
+
+      form.reset();
+      setStatusMessage("Food saved.");
+    } catch {
+      setStatusError("Network error while saving food.");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -131,12 +185,14 @@ export default function CreateFoodForm() {
     <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
       <form onSubmit={handleSave} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <span className="mb-1 text-gray-700">Name</span>
+          <span className="mb-1 text-gray-700">Name*</span>
           <label htmlFor="rename-food-type-id" className="sr-only">
-            Name
+            Name*
           </label>
           <input
             id="create-food-name"
+            minLength={1}
+            maxLength={20}
             type="text"
             name="name"
             placeholder="Name for your food"
@@ -144,9 +200,9 @@ export default function CreateFoodForm() {
           />
         </div>
         <div className="flex flex-col gap-1">
-          <span className="mb-1 text-gray-700">Date Put In</span>
+          <span className="mb-1 text-gray-700">Date Put In*</span>
           <label htmlFor="date-put-in" className="sr-only">
-            Date Put In
+            Date Put In*
           </label>
           <input
             id="date-put-in"
@@ -156,9 +212,9 @@ export default function CreateFoodForm() {
           />
         </div>
         <div className="flex flex-col gap-1">
-          <span className="mb-1 text-gray-700">Expiration Date</span>
+          <span className="mb-1 text-gray-700">Expiration Date*</span>
           <label htmlFor="expiration-date" className="sr-only">
-            Expiration Date
+            Expiration Date*
           </label>
           <input
             id="expiration-date"
@@ -198,11 +254,14 @@ export default function CreateFoodForm() {
           </div>
         </div>
         <div className="flex flex-col gap-1">
-          <span className="mb-1 text-gray-700">Food Type</span>
+          <span className="mb-1 text-gray-700">Food Type*</span>
           <select
             name="foodType"
             className="rounded-lg border border-gray-300 px-4 py-2 text-sm focus:ring-2 focus:ring-blue-400 focus:outline-none"
           >
+            <option key="blank" value="blank">
+              Choose a Food Type
+            </option>
             {foodTypes.map((name) => (
               <option key={name} value={name}>
                 {name}
@@ -212,10 +271,16 @@ export default function CreateFoodForm() {
         </div>
         <button
           type="submit"
-          className="mt-2 rounded-lg bg-blue-500 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600"
+          disabled={loading}
+          className="mt-2 rounded-lg bg-blue-500 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Save
+          {loading ? "Saving..." : "Save"}
         </button>
+        {statusError && <p className="text-sm text-red-600">{statusError}</p>}
+        {statusMessage && (
+          <p className="text-sm text-green-700">{statusMessage}</p>
+        )}
+        {loading && <p className="text-sm text-gray-600">Saving details...</p>}
       </form>
     </div>
   );

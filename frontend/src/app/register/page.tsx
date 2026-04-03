@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useState, useEffect, useRef } from "react";
-import type { RegisterFormData } from "./types/RegisterFormData";
+import { useRef, useState } from "react";
+import BackButton from "../components/BackButton";
 import { User } from "./lib/User";
+import type { RegisterFormData } from "./types/RegisterFormData";
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState<RegisterFormData>({
@@ -12,12 +13,28 @@ export default function RegisterPage() {
     address: "",
     color: "",
   });
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const user = useRef<User>(new User());
 
   async function handleRegister(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
-    await user.current.login(formData);
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    const result = await user.current.login(formData);
+    if (result.success) {
+      setSuccessMessage("Account created successfully!");
+      setFormData({
+        username: "",
+        firstName: "",
+        lastName: "",
+        address: "",
+        color: "",
+      });
+    } else {
+      setErrorMessage(result.error ?? "An unexpected error occurred.");
+    }
   }
 
   return (
@@ -41,10 +58,12 @@ export default function RegisterPage() {
                 htmlFor="username"
                 className="text-sm font-medium text-gray-700"
               >
-                Username
+                Username*
               </label>
               <input
                 id="username"
+                minLength={1}
+                maxLength={20}
                 type="text"
                 name="username"
                 placeholder="Username"
@@ -60,12 +79,14 @@ export default function RegisterPage() {
                 htmlFor="firstName"
                 className="text-sm font-medium text-gray-700"
               >
-                First Name
+                First Name*
               </label>
               <input
-                id="firstName"
+                id="firstname"
+                minLength={1}
+                maxLength={20}
                 type="text"
-                name="firstName"
+                name="firstname"
                 placeholder="First Name"
                 className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm focus:ring-2 focus:ring-blue-400 focus:outline-none"
                 value={formData.firstName}
@@ -79,12 +100,14 @@ export default function RegisterPage() {
                 htmlFor="lastName"
                 className="text-sm font-medium text-gray-700"
               >
-                Last Name
+                Last Name*
               </label>
               <input
-                id="lastName"
+                id="lastname"
+                minLength={1}
+                maxLength={20}
                 type="text"
-                name="lastName"
+                name="lastname"
                 placeholder="Last Name"
                 className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm focus:ring-2 focus:ring-blue-400 focus:outline-none"
                 value={formData.lastName}
@@ -98,10 +121,12 @@ export default function RegisterPage() {
                 htmlFor="address"
                 className="text-sm font-medium text-gray-700"
               >
-                Address
+                Address*
               </label>
               <input
                 id="address"
+                minLength={1}
+                maxLength={20}
                 type="text"
                 name="address"
                 placeholder="Address"
@@ -137,6 +162,16 @@ export default function RegisterPage() {
               Register
             </button>
           </form>
+          {errorMessage && (
+            <p className="mt-3 text-sm font-medium text-red-600">
+              {errorMessage}
+            </p>
+          )}
+          {successMessage && (
+            <p className="mt-3 text-sm font-medium text-green-600">
+              {successMessage}
+            </p>
+          )}
         </div>
 
         <p className="text-center text-sm text-gray-600">
@@ -148,6 +183,8 @@ export default function RegisterPage() {
             Login
           </Link>
         </p>
+
+        <BackButton />
       </div>
     </div>
   );
