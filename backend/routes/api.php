@@ -14,6 +14,8 @@ use App\Http\Controllers\StoreController;
 use App\Http\Controllers\FoodPromotionsController;
 use App\Http\Controllers\UserFridgesController;
 use App\Http\Controllers\UserShelvesController;
+use App\Http\Controllers\UserContainersController;
+use App\Http\Controllers\UserContainerShelvesController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -39,7 +41,7 @@ Route::prefix('v1')->group(
 Route::prefix('v1')->group(
     function () {
         Route::get('/users', [UsersController::class, 'index']);
-        
+
         Route::get('/users/filter', [UsersController::class, 'FilterUsers']);
         Route::get('/users/{id}', [UsersController::class, 'show']);
         Route::post('/users', [UsersController::class, 'store']);
@@ -49,6 +51,8 @@ Route::prefix('v1')->group(
         Route::get('/users/{id}/fridges', [UserFridgesController::class, 'show']);
         Route::get('/users/{id}/shelves', [UserShelvesController::class, 'show']);
         Route::post('/users/shelves', [UserShelvesController::class, 'store']);
+        Route::post('/users/{userId}/containers/{containerId}/shelves', [UserContainerShelvesController::class, 'store']);
+        Route::post('/users/{id}/containers', [UserContainersController::class, 'store']);
     }
 );
 
