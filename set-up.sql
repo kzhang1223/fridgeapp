@@ -38,7 +38,7 @@ CREATE TABLE SellFood (
 CREATE TABLE FoodPromotions (
     ID INTEGER GENERATED ALWAYS AS IDENTITY,
     Label VARCHAR NOT NULL,
-    Discount VARCHAR NOT NULL,
+    Discount INTEGER NOT NULL,
     StartDate DATE NOT NULL,
     EndDate DATE NOT NULL,
     StoreID INTEGER NOT NULL,
@@ -313,7 +313,7 @@ INSERT INTO FoodPromotions (
     )
 VALUES (
         'Spring Sale',
-        '20%',
+        5,
         '2026-03-01',
         '2026-03-31',
         1,
@@ -321,7 +321,7 @@ VALUES (
     ),
     (
         'Easter Deal',
-        '15%',
+        15,
         '2026-03-25',
         '2026-04-05',
         2,
@@ -329,7 +329,7 @@ VALUES (
     ),
     (
         'Bulk Buy',
-        '10%',
+        10,
         '2026-03-01',
         '2026-05-01',
         3,
@@ -337,7 +337,7 @@ VALUES (
     ),
     (
         'Fresh Week',
-        '25%',
+        25,
         '2026-03-06',
         '2026-03-12',
         4,
@@ -345,7 +345,7 @@ VALUES (
     ),
     (
         'Weekend Special',
-        '30%',
+        30,
         '2026-03-07',
         '2026-03-08',
         2,
