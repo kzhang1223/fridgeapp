@@ -21,7 +21,7 @@ function isContainerApiRow(value: unknown): value is ContainerApiRow {
   const r = value as Record<string, unknown>;
   return (
     typeof r.containerid === "number" &&
-    typeof r.url === "string" &&
+    typeof r.url === "string" || typeof r.url === "undefined"  || r.url === null &&
     typeof r.name === "string" &&
     typeof r.datelastcleaned === "string" &&
     typeof r.temperature === "number" &&

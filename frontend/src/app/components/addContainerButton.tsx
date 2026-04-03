@@ -1,12 +1,14 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 export default function AddContainerButton() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const userid = searchParams.get('userid');
 
   const handleBack = () => {
-    router.push("/recipesPage"); //TODO: update to change to add Container Page
+    router.push(`/createContainer?userid=${userid}`);
   };
 
   return (
