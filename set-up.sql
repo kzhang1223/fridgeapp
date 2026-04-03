@@ -54,7 +54,7 @@ CREATE TABLE Food1 (
 );
 -- Created Parent for Freezer and Fridge because SHELF can't reference both
 CREATE TABLE Container (
-    ContainerID INTEGER PRIMARY KEY,
+    ContainerID INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     URL VARCHAR,
     Name VARCHAR,
     DateLastCleaned DATE,
@@ -78,7 +78,7 @@ CREATE TABLE FridgeGroup (
     FOREIGN KEY (FreezerID) REFERENCES Freezer(ContainerID)
 );
 CREATE TABLE Shelf (
-    ShelfID INTEGER,
+    ShelfID INTEGER GENERATED ALWAYS AS IDENTITY,
     ContainerID INTEGER,
     ShelfSize INTEGER,
     DateLastCleaned DATE,
@@ -189,7 +189,6 @@ VALUES ('2025-12-01', true),
     ('2027-01-15', false),
     ('2027-06-01', false);
 INSERT INTO Container (
-        ContainerID,
         URL,
         Name,
         DateLastCleaned,
@@ -197,7 +196,6 @@ INSERT INTO Container (
         ContainerType
     )
 VALUES (
-        1,
         'http://example.com/fridge1',
         'Main Kitchen Fridge',
         '2026-01-15',
@@ -205,7 +203,6 @@ VALUES (
         'Fridge'
     ),
     (
-        2,
         'http://example.com/fridge2',
         'Garage Fridge',
         '2025-11-20',
@@ -213,7 +210,6 @@ VALUES (
         'Fridge'
     ),
     (
-        3,
         'http://example.com/fridge3',
         'Mini Fridge',
         '2026-02-01',
@@ -221,7 +217,6 @@ VALUES (
         'Fridge'
     ),
     (
-        4,
         'http://example.com/fridge4',
         'Office Fridge',
         '2026-01-05',
@@ -229,7 +224,6 @@ VALUES (
         'Fridge'
     ),
     (
-        5,
         'http://example.com/fridge5',
         'Basement Fridge',
         '2025-12-10',
@@ -237,7 +231,6 @@ VALUES (
         'Fridge'
     ),
     (
-        6,
         'http://example.com/freezer1',
         'Kitchen Freezer',
         '2026-01-15',
@@ -245,7 +238,6 @@ VALUES (
         'Freezer'
     ),
     (
-        7,
         'http://example.com/freezer2',
         'Chest Freezer',
         '2025-10-01',
@@ -253,7 +245,6 @@ VALUES (
         'Freezer'
     ),
     (
-        8,
         'http://example.com/freezer3',
         'Garage Freezer',
         '2025-12-15',
@@ -261,7 +252,6 @@ VALUES (
         'Freezer'
     ),
     (
-        9,
         'http://example.com/freezer4',
         'Mini Freezer',
         '2026-02-20',
@@ -269,7 +259,6 @@ VALUES (
         'Freezer'
     ),
     (
-        10,
         'http://example.com/freezer5',
         'Deep Freeze',
         '2025-09-01',
@@ -352,23 +341,22 @@ VALUES (
         8
     );
 INSERT INTO Shelf (
-        ShelfID,
         ContainerID,
         ShelfSize,
         DateLastCleaned,
         IsShared
     )
-VALUES (1, 1, 30, '2026-02-01', true),
-    (2, 1, 25, '2026-01-15', false),
-    (3, 1, 20, '2026-01-15', false),
-    (4, 2, 30, '2025-12-01', false),
-    (5, 2, 40, '2026-01-20', true),
-    (6, 3, 35, '2026-01-20', false),
-    (7, 4, 50, '2025-11-01', false),
-    (8, 4, 20, '2025-11-01', false),
-    (9, 6, 20, '2025-11-01', false),
-    (10, 7, 20, '2025-11-01', false),
-    (11, 8, 20, '2025-11-01', false);
+VALUES (1, 30, '2026-02-01', true),
+    (1, 25, '2026-01-15', false),
+    (1, 20, '2026-01-15', false),
+    (2, 30, '2025-12-01', false),
+    (2, 40, '2026-01-20', true),
+    (3, 35, '2026-01-20', false),
+    (4, 50, '2025-11-01', false),
+    (4, 20, '2025-11-01', false),
+    (6, 20, '2025-11-01', false),
+    (7, 20, '2025-11-01', false),
+    (8, 20, '2025-11-01', false);
 INSERT INTO Food2 (
         ExpirationDate,
         IsShared,
