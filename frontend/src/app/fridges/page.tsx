@@ -222,7 +222,7 @@ export default function FridgeViewPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-gray-50 md:flex-row">
-      <LeftSideBar />
+      <LeftSideBar containerid={containerid} userid={userid} />
       <main className="flex w-full flex-1 flex-col items-center p-6 md:w-3/5 md:p-10">
         <div className="w-full max-w-2xl">
           <h1 className="mb-6 text-2xl font-bold text-gray-800">My Fridge</h1>
