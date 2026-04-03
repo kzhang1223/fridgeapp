@@ -1,14 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { API_BASE_URL } from "@/app/lib/api";
 import type { Shelf, ShelfApiRow } from "../types/types";
 
-export function useFridgeState(containerid: number) {
+export function useFridgeState(containerid: number): {
+  shelves: Shelf[];
+  isLoadingShelves: boolean;
+  shelvesError: string | null;
+  refreshShelves: () => void;
+} {
   const [shelves, setShelves] = useState<Shelf[]>([]);
   const [isLoadingShelves, setIsLoadingShelves] = useState(false);
   const [shelvesError, setShelvesError] = useState<string | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const refreshShelves: () => void = useCallback((): void => {
+    setRefreshKey((k) => k + 1);
+  }, []);
 
   useEffect(() => {
     if (!Number.isInteger(containerid) || containerid <= 0) {
@@ -52,11 +61,12 @@ export function useFridgeState(containerid: number) {
     }
 
     void loadShelves();
-  }, [containerid]);
+  }, [containerid, refreshKey]);
 
   return {
     shelves,
     isLoadingShelves,
     shelvesError,
+    refreshShelves,
   };
 }
