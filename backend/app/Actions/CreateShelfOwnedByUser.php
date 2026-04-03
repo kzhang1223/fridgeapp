@@ -15,7 +15,7 @@ class CreateShelfOwnedByUser
         int $containerId,
         int $userId,
         int $shelfSize = 10,
-        ?string $dateLastCleaned = null,
+        ?string $dateLastCleaned = '1999-01-01',
         bool $isShared = false,
     ): int {
 
