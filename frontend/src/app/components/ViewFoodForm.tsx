@@ -277,6 +277,7 @@ export default function ViewFoodForm({ id }: { id?: string }) {
         return;
       }
     } finally {
+      window.confirm("Food Saved!");
       setSaving(false);
     }
   }
@@ -298,12 +299,14 @@ export default function ViewFoodForm({ id }: { id?: string }) {
       </h2>
       <form onSubmit={handleSaveUpdate} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <span className="mb-1 text-gray-700">Name</span>
+          <span className="mb-1 text-gray-700">Name*</span>
           <label htmlFor="rename-food-type-id" className="sr-only">
-            Name
+            Name*
           </label>
           <input
             id="create-food-name"
+            minLength={1}
+            maxLength={20}
             type="text"
             name="name"
             value={foodData.name}
@@ -315,9 +318,9 @@ export default function ViewFoodForm({ id }: { id?: string }) {
           />
         </div>
         <div className="flex flex-col gap-1">
-          <span className="mb-1 text-gray-700">Date Put In</span>
+          <span className="mb-1 text-gray-700">Date Put In*</span>
           <label htmlFor="date-put-in" className="sr-only">
-            Date Put In
+            Date Put In*
           </label>
           <input
             id="date-put-in"
@@ -331,9 +334,9 @@ export default function ViewFoodForm({ id }: { id?: string }) {
           />
         </div>
         <div className="flex flex-col gap-1">
-          <span className="mb-1 text-gray-700">Expiration Date</span>
+          <span className="mb-1 text-gray-700">Expiration Date*</span>
           <label htmlFor="expiration-date" className="sr-only">
-            Expiration Date
+            Expiration Date*
           </label>
           <input
             id="expiration-date"
@@ -391,7 +394,7 @@ export default function ViewFoodForm({ id }: { id?: string }) {
           </div>
         </div>
         <div className="flex flex-col gap-1">
-          <span className="mb-1 text-gray-700">Food Type</span>
+          <span className="mb-1 text-gray-700">Food Type*</span>
           <select
             name="foodType"
             value={foodTypeData}

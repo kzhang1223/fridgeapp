@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useState, useEffect, useRef } from "react";
-import type { RegisterFormData } from "./types/RegisterFormData";
+import { useRef, useState } from "react";
 import { User } from "./lib/User";
+import type { RegisterFormData } from "./types/RegisterFormData";
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState<RegisterFormData>({
@@ -45,6 +45,8 @@ export default function RegisterPage() {
               </label>
               <input
                 id="username"
+                minLength={1}
+                maxLength={20}
                 type="text"
                 name="username"
                 placeholder="Username"
@@ -64,6 +66,8 @@ export default function RegisterPage() {
               </label>
               <input
                 id="firstName"
+                minLength={1}
+                maxLength={20}
                 type="text"
                 name="firstName"
                 placeholder="First Name"
@@ -83,6 +87,8 @@ export default function RegisterPage() {
               </label>
               <input
                 id="lastName"
+                minLength={1}
+                maxLength={20}
                 type="text"
                 name="lastName"
                 placeholder="Last Name"
@@ -102,6 +108,8 @@ export default function RegisterPage() {
               </label>
               <input
                 id="address"
+                minLength={1}
+                maxLength={20}
                 type="text"
                 name="address"
                 placeholder="Address"

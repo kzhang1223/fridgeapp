@@ -153,6 +153,8 @@ export default function CreateContainerForm() {
             </label>
             <input
               id="fridgeName"
+              minLength={1}
+              maxLength={20}
               name="fridgeName"
               type="text"
               required

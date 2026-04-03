@@ -131,6 +131,7 @@ class FoodController extends Controller
         $name = $request->input('name');
         $quantity = $request->input('quantity');
         $dateputin = $request->input('dateputin');
+        $globalid = $request->input('globalid');
 
         try {
             if ($expirationdate !== null || $spoiled !== null) {
@@ -161,6 +162,9 @@ class FoodController extends Controller
             }
             if ($dateputin !== null) {
                 DB::update('UPDATE food2 SET dateputin = ? WHERE foodid = ?', [$dateputin, $id]);
+            }
+            if ($globalid !== null) {
+                DB::update('UPDATE food2 SET globalid = ? WHERE foodid = ?', [$globalid, $id]);
             }
         } catch (\Exception $e) {
             return new JsonResponse(['error' => $e->getMessage()]);
