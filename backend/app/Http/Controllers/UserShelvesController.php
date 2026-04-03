@@ -70,7 +70,53 @@ class UserShelvesController extends Controller
         );
 
         if (count($data) < 1) {
-            return new JsonResponse(["error" => "User not found"], 404);
+            return new JsonResponse(['error' => 'User not found'], 404);
+        }
+
+        return new JsonResponse($data);
+    }
+
+    /**
+     * Get all distinct users who own at least one shelf in a container.
+     *
+     * @example GET /api/v1/containers/7/shelf-owners
+     */
+    public function containerShelfOwners(int $containerId): JsonResponse
+    {
+        $data = DB::select(
+            'SELECT DISTINCT u.userid, u.username, u.color
+            FROM users u
+            JOIN ownsshelf o ON u.userid = o.userid
+            WHERE o.containerid = ?',
+            [$containerId]
+        );
+
+        if (count($data) === 0) {
+            return new JsonResponse(['error' => 'No owners found for this container'], 404);
+        }
+
+        return new JsonResponse($data);
+    }
+
+    /**
+     * Get all users who own a specific shelf.
+     *
+     * @example GET /api/v1/shelf/3/users?containerid=7
+     */
+    public function shelfOwners(Request $request, int $shelfId): JsonResponse
+    {
+        $containerId = (int) $request->query('containerid');
+
+        $data = DB::select(
+            'SELECT u.userid, u.username, u.color
+            FROM users u
+            JOIN ownsshelf o ON u.userid = o.userid
+            WHERE o.shelfid = ? AND o.containerid = ?',
+            [$shelfId, $containerId]
+        );
+
+        if (count($data) === 0) {
+            return new JsonResponse(['error' => 'No owners found for this shelf'], 404);
         }
 
         return new JsonResponse($data);
@@ -123,5 +169,30 @@ class UserShelvesController extends Controller
         
         //
         return new JsonResponse($data, 201);
+    }
+
+    /**
+     * Remove a user's ownership of a shelf.
+     *
+     * @example DELETE /api/v1/users/shelves
+     * @example {"shelfid": 3, "containerid": 7, "userid": 2}
+     */
+    public function destroy(Request $request): JsonResponse
+    {
+        $shelfId = (int) $request->input('shelfid');
+        $containerId = (int) $request->input('containerid');
+        $userId = (int) $request->input('userid');
+
+        $deleted = DB::table('ownsshelf')
+            ->where('shelfid', $shelfId)
+            ->where('containerid', $containerId)
+            ->where('userid', $userId)
+            ->delete();
+
+        if ($deleted === 0) {
+            return new JsonResponse(['error' => 'Ownership record not found'], 404);
+        }
+
+        return new JsonResponse(['message' => 'Ownership removed']);
     }
 }
