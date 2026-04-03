@@ -106,7 +106,7 @@ export default function InputIDForm() {
         logic: logic,
       };
       if (logic == "blank") {
-        window.confirm("Missing Logic");
+        window.confirm("Missing AND or OR");
         return;
       }
     } else {
